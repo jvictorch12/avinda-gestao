@@ -932,10 +932,73 @@
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    const STORAGE_KEY = 'avina_gestao_2026_12m_v5';
+    const STORAGE_KEY = 'avina_gestao_2026_12m_v6';
+    let activeTab = 'inicio';
+    let stockCategoryFilter = 'ALL';
+    let stockPlatingFilter = 'ALL';
+    let expenseFilter = 'ALL';
+    let saleCart = [];
+    let currentProductPhotoData = '';
+    const chartInstances = {};
 
-    // Gerador de fotos vetoriais/SVG de estúdio em alta nitidez
-// ... existing code ... -->
+    // ==================== HELPER FUNCTIONS ====================
+    function formatBRL(val) {
+      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function formatDateBR(dateStr) {
+      if (!dateStr) return '';
+      const parts = dateStr.split('-');
+      if (parts.length !== 3) return dateStr;
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+
+    function maskPhoneInput(input) {
+      let v = input.value.replace(/\D/g, '').slice(0, 11);
+      if (v.length > 6) {
+        v = `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`;
+      } else if (v.length > 2) {
+        v = `(${v.slice(0, 2)}) ${v.slice(2)}`;
+      } else if (v.length > 0) {
+        v = `(${v}`;
+      }
+      input.value = v;
+    }
+
+    function showToast(msg, type = 'success') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const bg = type === 'error' ? 'bg-[#b91c1c] text-white' : 'bg-[#523f31] text-white border border-[#b79f7b]';
+      toast.className = `${bg} px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xl animate-fade text-center`;
+      toast.textContent = msg;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.25s';
+        setTimeout(() => toast.remove(), 260);
+      }, 2400);
+    }
+
+    function createStudioJewelryPhoto(type, sku, plating) {
+      const metalColor = plating === 'Prata 925' ? '#cbd5e1' : plating === 'Ródio Branco' ? '#e2e8f0' : '#d4af37';
+      const metalDark = plating === 'Prata 925' ? '#64748b' : plating === 'Ródio Branco' ? '#94a3b8' : '#996515';
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240" viewBox="0 0 240 240">
+        <defs>
+          <radialGradient id="bg" cx="50%" cy="40%" r="70%">
+            <stop offset="0%" stop-color="#fdfbf7"/>
+            <stop offset="100%" stop-color="#e7dfd3"/>
+          </radialGradient>
+          <linearGradient id="metal" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="${metalColor}"/>
+            <stop offset="100%" stop-color="${metalDark}"/>
+          </linearGradient>
+        </defs>
+        <rect width="240" height="240" fill="url(#bg)"/>
+        <circle cx="120" cy="112" r="56" fill="none" stroke="url(#metal)" stroke-width="11"/>
+        <circle cx="120" cy="168" r="9" fill="#ffffff" stroke="url(#metal)" stroke-width="3"/>
+        <text x="120" y="214" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#523f31">${sku} • ${plating}</text>
+      </svg>`;
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
 
@@ -1176,8 +1239,91 @@
       };
     }
 
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed && Array.isArray(parsed.sales) && Array.isArray(parsed.products)) {
+            return parsed;
+          }
+        }
+      } catch (e) {
+        console.warn('Fallback para base padrão:', e);
+      }
+      const def = getDefaultState();
+      saveStateObj(def);
+      return def;
+    }
+
+    function saveStateObj(obj) {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(obj));
+      } catch (e) {
+        console.warn('Erro ao salvar no localStorage:', e);
+      }
+    }
+
+    function saveState() {
+      saveStateObj(state);
+    }
+
     let state = loadState();
-// ... existing code ... -->
+
+    // ==================== NAVIGATION & MODALS ====================
+    function switchTab(tabName) {
+      activeTab = tabName;
+      ['inicio', 'estoque', 'gastos', 'excel'].forEach(t => {
+        const sec = document.getElementById(`tab-${t}`);
+        const btn = document.getElementById(`nav-${t}`);
+        if (sec) sec.classList.toggle('hidden', t !== tabName);
+        if (btn) {
+          btn.classList.toggle('text-[#523f31]', t === tabName);
+          btn.classList.toggle('text-[#856f56]', t !== tabName);
+        }
+      });
+      renderAll();
+    }
+
+    function closeSheet(id) {
+      const el = document.getElementById(id);
+      if (el) el.classList.add('hidden');
+    }
+
+    function openGoalSheet() {
+      document.getElementById('goal-input').value = state.goal || 2000;
+      document.getElementById('sheet-goal').classList.remove('hidden');
+    }
+
+    function saveGoal() {
+      const val = Number(document.getElementById('goal-input').value);
+      if (val >= 100) {
+        state.goal = val;
+        saveState();
+        closeSheet('sheet-goal');
+        renderAll();
+        showToast('Meta atualizada!');
+      }
+    }
+
+    function openZoomPhoto(productId) {
+      const p = state.products.find(item => item.id === productId);
+      if (!p) return;
+      document.getElementById('zoom-photo-img').src = p.photo || createStudioJewelryPhoto('hoops', p.sku, p.plating);
+      document.getElementById('zoom-photo-sku').textContent = p.sku;
+      document.getElementById('zoom-photo-plating').textContent = p.plating;
+      document.getElementById('zoom-photo-name').textContent = p.name;
+      document.getElementById('zoom-photo-price').textContent = formatBRL(p.price);
+      document.getElementById('modal-photo-zoom').classList.remove('hidden');
+    }
+
+    function renderThumb(sku, classes = 'w-11 h-11 rounded-xl') {
+      const prod = state.products.find(p => p.sku === sku);
+      const src = prod && prod.photo ? prod.photo : createStudioJewelryPhoto('hoops', sku, prod ? prod.plating : 'Ouro 18k');
+      const clickAttr = prod ? `onclick="event.stopPropagation(); openZoomPhoto('${prod.id}')"` : '';
+      return `<img src="${src}" alt="${sku}" ${clickAttr} class="${classes} object-cover border border-[#c6bdae] shrink-0 cursor-pointer bg-[#f5f2ed]" />`;
+    }
+
     // ==================== PERIOD FILTER ====================
     function populatePeriodFilter() {
       const sel = document.getElementById('period-filter');
@@ -1211,7 +1357,690 @@
     }
 
     // ==================== DASHBOARD & ÚLTIMAS VENDAS RENDER ====================
-// ... existing code ... -->
+    function renderDashboard() {
+      const filteredSales = filterByPeriod(state.sales);
+      const filteredExpenses = filterByPeriod(state.expenses);
+
+      const totalSales = filteredSales.reduce((acc, s) => acc + Number(s.total || 0), 0);
+      const totalCostOfSold = filteredSales.reduce((acc, s) => acc + Number(s.costTotal || 0), 0);
+      const grossProfit = totalSales - totalCostOfSold;
+      const avgMargin = totalSales > 0 ? ((grossProfit / totalSales) * 100) : 0;
+
+      const piecesExpenses = filteredExpenses.filter(e => e.type === 'PECAS');
+      const opExpensesList = filteredExpenses.filter(e => e.type !== 'PECAS');
+
+      const investPieces = piecesExpenses.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const piecesBoughtQty = piecesExpenses.reduce((acc, e) => acc + Number(e.pieceQty || 0), 0);
+      const opExpenses = opExpensesList.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+
+      const totalOut = investPieces + opExpenses;
+      const netCash = totalSales - totalOut;
+
+      const netEl = document.getElementById('kpi-net-cash');
+      const badgeEl = document.getElementById('badge-cash-status');
+      netEl.textContent = formatBRL(netCash);
+      if (netCash >= 0) {
+        netEl.className = 'text-3xl font-extrabold tabular-nums tracking-tight text-emerald-300';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
+        badgeEl.textContent = '↑ Positivo';
+      } else {
+        netEl.className = 'text-3xl font-extrabold tabular-nums tracking-tight text-red-300';
+        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/20 text-red-300 border border-red-400/30';
+        badgeEl.textContent = '↓ Negativo';
+      }
+
+      document.getElementById('kpi-gross-profit').textContent = `↑ ${formatBRL(grossProfit)}`;
+      document.getElementById('kpi-avg-margin').textContent = `${avgMargin.toFixed(0)}%`;
+
+      document.getElementById('kpi-total-sales').textContent = formatBRL(totalSales);
+      document.getElementById('kpi-sales-count').textContent = `${filteredSales.length} venda(s) no período`;
+
+      const piecesSold = filteredSales.reduce((acc, s) => acc + s.items.reduce((a, i) => a + Number(i.qty || 0), 0), 0);
+      const ticketAvg = filteredSales.length > 0 ? totalSales / filteredSales.length : 0;
+      document.getElementById('kpi-ticket-avg').textContent = formatBRL(ticketAvg);
+      document.getElementById('kpi-pieces-sold').textContent = `${piecesSold} peça(s) vendida(s)`;
+
+      document.getElementById('kpi-invest-pieces').textContent = formatBRL(investPieces);
+      document.getElementById('kpi-invest-pieces-qty').textContent = `${piecesBoughtQty} peça(s) comprada(s)`;
+      document.getElementById('kpi-op-expenses').textContent = formatBRL(opExpenses);
+
+      // Termômetro
+      const maxBar = Math.max(totalSales, totalOut, 1);
+      document.getElementById('bar-in-text').textContent = formatBRL(totalSales);
+      document.getElementById('bar-out-text').textContent = formatBRL(totalOut);
+      document.getElementById('bar-in-fill').style.width = `${Math.min(100, (totalSales / maxBar) * 100)}%`;
+      document.getElementById('bar-out-fill').style.width = `${Math.min(100, (totalOut / maxBar) * 100)}%`;
+
+      const ratioEl = document.getElementById('ratio-label');
+      if (totalSales >= totalOut) {
+        ratioEl.className = 'text-[11px] font-bold text-[#15803d] tabular-nums';
+        ratioEl.textContent = 'Saudável (Superávit)';
+      } else {
+        ratioEl.className = 'text-[11px] font-bold text-[#b91c1c] tabular-nums';
+        ratioEl.textContent = 'Atenção (Saídas > Entradas)';
+      }
+
+      // Meta
+      const periodVal = document.getElementById('period-filter').value;
+      const goalTarget = periodVal === 'ALL' ? (state.goal || 2000) * 12 : (state.goal || 2000);
+      const pct = Math.min(100, (totalSales / goalTarget) * 100);
+      const rem = Math.max(0, goalTarget - totalSales);
+      document.getElementById('goal-subtitle').textContent = `${formatBRL(totalSales)} de ${formatBRL(goalTarget)}`;
+      document.getElementById('goal-progress-bar').style.width = `${pct}%`;
+      document.getElementById('goal-percent').textContent = `${pct.toFixed(0)}% atingido`;
+      document.getElementById('goal-remaining').textContent = rem > 0 ? `Faltam ${formatBRL(rem)}` : 'Meta superada!';
+
+      // Estoque baixo
+      const lowItems = state.products.filter(p => Number(p.qty) <= 2);
+      const lowBox = document.getElementById('low-stock-box');
+      const navBadge = document.getElementById('nav-stock-badge');
+      if (lowItems.length > 0) {
+        lowBox.classList.remove('hidden');
+        navBadge.classList.remove('hidden');
+        document.getElementById('low-stock-list').innerHTML = lowItems.map(p => `
+          <div onclick="openProductSheet('${p.id}')" class="shrink-0 bg-white border border-red-200 rounded-xl p-2 flex items-center gap-2 cursor-pointer">
+            ${renderThumb(p.sku, 'w-9 h-9 rounded-lg')}
+            <div>
+              <p class="text-[11px] font-extrabold text-[#523f31]">${p.sku}</p>
+              <p class="text-[10px] font-bold text-[#b91c1c]">Restam ${p.qty} un.</p>
+            </div>
+          </div>
+        `).join('');
+      } else {
+        lowBox.classList.add('hidden');
+        navBadge.classList.add('hidden');
+      }
+
+      // Últimas Vendas
+      const q = (document.getElementById('sales-history-search').value || '').toLowerCase().trim();
+      const searchedSales = filteredSales.filter(s => {
+        if (!q) return true;
+        const inClient = (s.client || '').toLowerCase().includes(q);
+        const inCode = (s.orderCode || '').toLowerCase().includes(q);
+        const inItems = s.items.some(i => (i.sku || '').toLowerCase().includes(q) || (i.name || '').toLowerCase().includes(q));
+        return inClient || inCode || inItems;
+      });
+
+      const listEl = document.getElementById('recent-sales-list');
+      if (searchedSales.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-center text-[#856f56] py-4">Nenhuma venda encontrada neste período.</p>`;
+      } else {
+        listEl.innerHTML = searchedSales.map(s => {
+          const profit = Number(s.total) - Number(s.costTotal || 0);
+          const itemsSummary = s.items.map(i => `${i.qty}x ${i.sku}`).join(', ');
+          return `
+            <div onclick="openSaleDetailModal('${s.id}')" class="p-3 rounded-2xl bg-[#f5f2ed] hover:bg-[#ebe4d8] border border-[#c6bdae]/60 flex items-center justify-between gap-2.5 cursor-pointer transition">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-[#523f31] text-[#b79f7b]">${s.orderCode || 'AV'}</span>
+                  <span class="text-xs font-extrabold text-[#523f31] underline decoration-[#b79f7b] truncate">${s.client}</span>
+                </div>
+                <p class="text-[11px] text-[#856f56] truncate mt-0.5">${itemsSummary} • ${s.payment}</p>
+                <p class="text-[10px] text-[#856f56]/80 mt-0.5">${formatDateBR(s.date)}</p>
+              </div>
+              <div class="text-right shrink-0">
+                <p class="text-sm font-extrabold text-[#15803d] tabular-nums">${formatBRL(s.total)}</p>
+                <p class="text-[10px] font-bold text-emerald-700 tabular-nums">Lucro +${formatBRL(profit)}</p>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function openSaleDetailModal(saleId) {
+      const s = state.sales.find(item => item.id === saleId);
+      if (!s) return;
+
+      document.getElementById('detail-sale-id').textContent = `PEDIDO ${s.orderCode || ''} • ${formatDateBR(s.date)}`;
+      document.getElementById('detail-sale-client').textContent = s.client;
+
+      const cleanPhone = (s.phone || '').replace(/\D/g, '');
+      const waLink = cleanPhone ? `https://wa.me/55${cleanPhone}?text=${encodeURIComponent(`Olá ${s.client}! Tudo bem? Passando para agradecer pela sua compra na avina semijoias (${s.orderCode}).`)}` : '#';
+      const profit = Number(s.total) - Number(s.costTotal || 0);
+
+      document.getElementById('detail-sale-body').innerHTML = `
+        <div class="bg-white p-3.5 rounded-2xl border border-[#c6bdae] space-y-2 text-xs">
+          <div class="flex items-center justify-between">
+            <span class="text-[#856f56] font-semibold">WhatsApp:</span>
+            <a href="${waLink}" target="_blank" rel="noopener" class="font-extrabold text-[#15803d] underline">${s.phone || 'Não informado'} ↗</a>
+          </div>
+          <div>
+            <span class="text-[#856f56] font-semibold block">Endereço de Entrega:</span>
+            <span class="font-bold text-[#523f31]">${s.address || 'Retirada / Não informado'}</span>
+          </div>
+          <div class="flex items-center justify-between pt-1 border-t border-[#f5f2ed]">
+            <span class="text-[#856f56] font-semibold">Pagamento:</span>
+            <span class="px-2 py-0.5 rounded-lg bg-emerald-50 text-[#15803d] font-bold">${s.payment}</span>
+          </div>
+        </div>
+
+        <div class="bg-white p-3.5 rounded-2xl border border-[#c6bdae] space-y-2">
+          <span class="block text-[11px] font-bold uppercase tracking-wider text-[#856f56]">Peças Adquiridas</span>
+          ${s.items.map(i => `
+            <div class="flex items-center justify-between gap-2 py-1.5 border-b border-[#f5f2ed] last:border-0">
+              <div class="flex items-center gap-2 min-w-0">
+                ${renderThumb(i.sku, 'w-10 h-10 rounded-xl')}
+                <div class="min-w-0">
+                  <p class="text-xs font-extrabold text-[#523f31] truncate">${i.sku} • ${i.name}</p>
+                  <p class="text-[10px] text-[#856f56]">${i.qty} un. × ${formatBRL(i.price)}</p>
+                </div>
+              </div>
+              <span class="text-xs font-extrabold text-[#523f31] tabular-nums">${formatBRL(i.qty * i.price)}</span>
+            </div>
+          `).join('')}
+        </div>
+
+        <div class="bg-emerald-50 p-3.5 rounded-2xl border border-emerald-200 space-y-1 text-xs">
+          <div class="flex justify-between">
+            <span class="text-emerald-900">Subtotal:</span>
+            <span class="font-bold tabular-nums">${formatBRL(s.subtotal || s.total)}</span>
+          </div>
+          <div class="flex justify-between text-[#b91c1c]">
+            <span>Desconto:</span>
+            <span class="font-bold tabular-nums">- ${formatBRL(s.discount || 0)}</span>
+          </div>
+          <div class="flex justify-between pt-1.5 border-t border-emerald-200 text-sm font-extrabold text-[#15803d]">
+            <span>Total Pago:</span>
+            <span class="tabular-nums">${formatBRL(s.total)}</span>
+          </div>
+          <div class="flex justify-between text-[11px] font-bold text-emerald-800">
+            <span>Lucro Líquido desta Venda:</span>
+            <span class="tabular-nums">↑ ${formatBRL(profit)}</span>
+          </div>
+        </div>
+
+        <button onclick="deleteSale('${s.id}')" class="w-full py-2.5 rounded-2xl bg-red-50 border border-red-200 text-[#b91c1c] text-xs font-extrabold active:scale-98">
+          Estornar Venda e Devolver Peças ao Estoque
+        </button>
+      `;
+
+      document.getElementById('modal-sale-detail').classList.remove('hidden');
+    }
+
+    function deleteSale(saleId) {
+      const idx = state.sales.findIndex(s => s.id === saleId);
+      if (idx === -1) return;
+      const sale = state.sales[idx];
+      sale.items.forEach(item => {
+        const prod = state.products.find(p => p.id === item.productId || p.sku === item.sku);
+        if (prod) prod.qty = Number(prod.qty || 0) + Number(item.qty || 0);
+      });
+      state.sales.splice(idx, 1);
+      saveState();
+      closeSheet('modal-sale-detail');
+      renderAll();
+      showToast('Venda estornada e estoque devolvido!');
+    }
+
+    // ==================== PDV / NOVA VENDA ====================
+    function openSaleSheet() {
+      saleCart = [];
+      document.getElementById('sale-client').value = '';
+      document.getElementById('sale-phone').value = '';
+      document.getElementById('sale-address').value = '';
+      document.getElementById('sale-discount').value = '0';
+      document.getElementById('sale-quick-search').value = '';
+      const periodVal = document.getElementById('period-filter').value;
+      document.getElementById('sale-date').value = periodVal && periodVal !== 'ALL' ? `${periodVal}-15` : '2026-12-05';
+      renderSaleCatalogPicker();
+      renderSaleCart();
+      document.getElementById('sheet-sale').classList.remove('hidden');
+    }
+
+    function renderSaleCatalogPicker() {
+      const q = (document.getElementById('sale-quick-search').value || '').toLowerCase().trim();
+      const available = state.products.filter(p => Number(p.qty) > 0 && (!q || p.sku.toLowerCase().includes(q) || p.name.toLowerCase().includes(q)));
+      document.getElementById('sale-catalog-count').textContent = `${available.length} disponíveis`;
+      const container = document.getElementById('sale-visual-picker');
+      if (available.length === 0) {
+        container.innerHTML = `<p class="text-[11px] text-[#856f56] py-2">Nenhuma peça com saldo disponível encontrada.</p>`;
+        return;
+      }
+      container.innerHTML = available.map(p => `
+        <button type="button" onclick="addProductToSaleCart('${p.id}')" class="shrink-0 w-28 p-2 rounded-2xl bg-[#f5f2ed] hover:bg-[#ebe4d8] border border-[#c6bdae] text-left transition active:scale-95">
+          <img src="${p.photo || createStudioJewelryPhoto('hoops', p.sku, p.plating)}" alt="${p.sku}" class="w-full h-16 object-cover rounded-xl mb-1.5 border border-[#c6bdae]/60" />
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-extrabold text-[#523f31]">${p.sku}</span>
+            <span class="text-[9px] font-bold text-[#856f56]">${p.qty} un.</span>
+          </div>
+          <p class="text-[10px] text-[#523f31] truncate font-medium">${p.name}</p>
+          <p class="text-[11px] font-extrabold text-[#15803d] tabular-nums mt-0.5">${formatBRL(p.price)}</p>
+        </button>
+      `).join('');
+    }
+
+    function addProductToSaleCart(productId) {
+      const prod = state.products.find(p => p.id === productId);
+      if (!prod) return;
+      const existing = saleCart.find(c => c.productId === productId);
+      const currentQty = existing ? existing.qty : 0;
+      if (currentQty + 1 > Number(prod.qty)) {
+        showToast(`Estoque máximo atingido para ${prod.sku} (${prod.qty} un.)`, 'error');
+        return;
+      }
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        saleCart.push({
+          productId: prod.id,
+          sku: prod.sku,
+          name: prod.name,
+          category: prod.category,
+          plating: prod.plating,
+          qty: 1,
+          price: Number(prod.price),
+          cost: Number(prod.cost)
+        });
+      }
+      renderSaleCart();
+    }
+
+    function updateCartQty(productId, delta) {
+      const idx = saleCart.findIndex(c => c.productId === productId);
+      if (idx === -1) return;
+      const prod = state.products.find(p => p.id === productId);
+      const nextQty = saleCart[idx].qty + delta;
+      if (nextQty <= 0) {
+        saleCart.splice(idx, 1);
+      } else if (prod && nextQty > Number(prod.qty)) {
+        showToast(`Apenas ${prod.qty} un. em estoque.`, 'error');
+        return;
+      } else {
+        saleCart[idx].qty = nextQty;
+      }
+      renderSaleCart();
+    }
+
+    function renderSaleCart() {
+      const list = document.getElementById('sale-cart-list');
+      if (saleCart.length === 0) {
+        list.innerHTML = `<p class="text-[11px] text-[#856f56] text-center py-2 bg-[#f5f2ed] rounded-xl">Toque nas peças acima para adicionar ao pedido</p>`;
+      } else {
+        list.innerHTML = saleCart.map(c => `
+          <div class="flex items-center justify-between bg-[#f5f2ed] px-3 py-2 rounded-xl border border-[#c6bdae]/70">
+            <div class="min-w-0">
+              <p class="text-xs font-extrabold text-[#523f31] truncate">${c.sku} • ${c.name}</p>
+              <p class="text-[10px] text-[#15803d] font-bold tabular-nums">${formatBRL(c.price)} cada</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button type="button" onclick="updateCartQty('${c.productId}', -1)" class="w-6 h-6 rounded-lg bg-white border border-[#c6bdae] font-extrabold text-xs text-[#523f31]">-</button>
+              <span class="text-xs font-extrabold text-[#523f31] w-4 text-center tabular-nums">${c.qty}</span>
+              <button type="button" onclick="updateCartQty('${c.productId}', 1)" class="w-6 h-6 rounded-lg bg-[#523f31] font-extrabold text-xs text-white">+</button>
+            </div>
+          </div>
+        `).join('');
+      }
+      renderSaleTotals();
+    }
+
+    function renderSaleTotals() {
+      const subtotal = saleCart.reduce((acc, c) => acc + c.qty * c.price, 0);
+      const costTotal = saleCart.reduce((acc, c) => acc + c.qty * c.cost, 0);
+      const discount = Math.max(0, Number(document.getElementById('sale-discount').value || 0));
+      const total = Math.max(0, subtotal - discount);
+      const profit = total - costTotal;
+
+      document.getElementById('sale-subtotal-display').textContent = formatBRL(subtotal);
+      document.getElementById('sale-discount-display').textContent = `- ${formatBRL(discount)}`;
+      document.getElementById('sale-total-display').textContent = formatBRL(total);
+      document.getElementById('sale-profit-display').textContent = `↑ ${formatBRL(profit)}`;
+    }
+
+    function submitSale(event) {
+      event.preventDefault();
+      if (saleCart.length === 0) {
+        showToast('Adicione pelo menos uma peça ao pedido.', 'error');
+        return;
+      }
+      const subtotal = Number(saleCart.reduce((acc, c) => acc + c.qty * c.price, 0).toFixed(2));
+      const costTotal = Number(saleCart.reduce((acc, c) => acc + c.qty * c.cost, 0).toFixed(2));
+      const discount = Number(Math.max(0, Number(document.getElementById('sale-discount').value || 0)).toFixed(2));
+      const total = Number(Math.max(0, subtotal - discount).toFixed(2));
+
+      // Baixa automática no estoque
+      saleCart.forEach(c => {
+        const prod = state.products.find(p => p.id === c.productId);
+        if (prod) prod.qty = Math.max(0, Number(prod.qty) - Number(c.qty));
+      });
+
+      const nextOrderNum = 1001 + state.sales.length;
+      const newSale = {
+        id: 's_' + Date.now(),
+        orderCode: `AV-${nextOrderNum}`,
+        client: document.getElementById('sale-client').value.trim(),
+        phone: document.getElementById('sale-phone').value.trim(),
+        address: document.getElementById('sale-address').value.trim(),
+        date: document.getElementById('sale-date').value,
+        payment: document.getElementById('sale-payment').value,
+        items: JSON.parse(JSON.stringify(saleCart)),
+        subtotal,
+        discount,
+        total,
+        costTotal
+      };
+
+      state.sales.unshift(newSale);
+      saveState();
+      closeSheet('sheet-sale');
+      renderAll();
+      showToast(`Venda ${newSale.orderCode} registrada e estoque atualizado!`);
+    }
+
+    // ==================== ESTOQUE (SEM BOTÕES +/-) ====================
+    function renderStock() {
+      const categories = ['ALL', 'Brinco', 'Colar', 'Choker', 'Anel', 'Pulseira', 'Conjunto'];
+      document.getElementById('stock-category-pills').innerHTML = categories.map(cat => {
+        const active = stockCategoryFilter === cat;
+        return `<button onclick="stockCategoryFilter='${cat}'; renderStock()" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-[#523f31] text-white' : 'bg-white text-[#523f31] border border-[#c6bdae]'}">${cat === 'ALL' ? 'Todas' : cat}</button>`;
+      }).join('');
+
+      const platings = ['ALL', 'Ouro 18k', 'Prata 925', 'Ródio Branco'];
+      document.getElementById('stock-plating-pills').innerHTML = platings.map(pl => {
+        const active = stockPlatingFilter === pl;
+        return `<button onclick="stockPlatingFilter='${pl}'; renderStock()" class="shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${active ? 'bg-[#856f56] text-white' : 'bg-white text-[#856f56] border border-[#c6bdae]'}">${pl === 'ALL' ? 'Todos' : pl}</button>`;
+      }).join('');
+
+      const q = (document.getElementById('stock-search').value || '').toLowerCase().trim();
+      const filtered = state.products.filter(p => {
+        const matchCat = stockCategoryFilter === 'ALL' || p.category === stockCategoryFilter;
+        const matchPlat = stockPlatingFilter === 'ALL' || p.plating === stockPlatingFilter;
+        const matchQ = !q || p.sku.toLowerCase().includes(q) || p.name.toLowerCase().includes(q) || (p.plating || '').toLowerCase().includes(q);
+        return matchCat && matchPlat && matchQ;
+      });
+
+      const totalUnits = state.products.reduce((a, p) => a + Number(p.qty || 0), 0);
+      document.getElementById('stock-summary-subtitle').textContent = `${state.products.length} modelos • ${totalUnits} peças disponíveis`;
+
+      const listEl = document.getElementById('stock-list');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-center text-[#856f56] py-6">Nenhuma peça encontrada com esses filtros.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(p => {
+        const low = Number(p.qty) <= 2;
+        const profitUnit = Number(p.price) - Number(p.cost);
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border ${low ? 'border-red-300' : 'border-[#c6bdae]/80'} shadow-xs flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+              ${renderThumb(p.sku, 'w-16 h-16 rounded-2xl')}
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-lg bg-[#523f31] text-[#b79f7b] text-[10px] font-extrabold">${p.sku}</span>
+                  <span class="px-2 py-0.5 rounded-lg bg-[#f5f2ed] border border-[#c6bdae] text-[#523f31] text-[10px] font-bold">${p.plating}</span>
+                </div>
+                <h4 class="text-xs font-extrabold text-[#523f31] truncate mt-1">${p.name}</h4>
+                <div class="flex items-center gap-2 mt-1 text-[11px] tabular-nums">
+                  <span class="font-extrabold text-[#15803d]">Venda: ${formatBRL(p.price)}</span>
+                  <span class="text-[#856f56]">• Lucro +${formatBRL(profitUnit)}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="flex flex-col items-end gap-1.5 shrink-0">
+              <span class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold tabular-nums ${low ? 'bg-red-100 text-[#b91c1c]' : 'bg-emerald-50 text-[#15803d]'}">
+                ${p.qty} un.
+              </span>
+              <button onclick="openProductSheet('${p.id}')" class="px-2.5 py-1 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-[11px] font-bold text-[#523f31] active:scale-95">
+                Editar
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function autoGenerateSKU() {
+      if (document.getElementById('prod-id').value) return;
+      const cat = document.getElementById('prod-category').value;
+      const prefixMap = { Brinco: 'BR', Colar: 'CR', Choker: 'CK', Anel: 'AN', Pulseira: 'PL', Conjunto: 'CJ' };
+      const prefix = prefixMap[cat] || 'AV';
+      const existingNums = state.products
+        .filter(p => p.sku.startsWith(prefix + '-'))
+        .map(p => parseInt(p.sku.split('-')[1], 10))
+        .filter(n => !isNaN(n));
+      const nextNum = existingNums.length ? Math.max(...existingNums) + 1 : 1;
+      document.getElementById('prod-sku').value = `${prefix}-${String(nextNum).padStart(2, '0')}`;
+    }
+
+    function updateProdMarginPreview() {
+      const cost = Number(document.getElementById('prod-cost').value || 0);
+      const price = Number(document.getElementById('prod-price').value || 0);
+      const profit = price - cost;
+      const margin = price > 0 ? ((profit / price) * 100) : 0;
+      document.getElementById('prod-margin-preview').textContent = `↑ ${formatBRL(profit)} (${margin.toFixed(0)}%)`;
+    }
+
+    function handleProductPhotoUpload(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        const img = new Image();
+        img.onload = function () {
+          const canvas = document.createElement('canvas');
+          const maxDim = 360;
+          let w = img.width;
+          let h = img.height;
+          if (w > h && w > maxDim) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else if (h > maxDim) { w = Math.round((w * maxDim) / h); h = maxDim; }
+          canvas.width = w;
+          canvas.height = h;
+          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+          currentProductPhotoData = canvas.toDataURL('image/jpeg', 0.8);
+          document.getElementById('prod-photo-preview').innerHTML = `<img src="${currentProductPhotoData}" class="w-full h-full object-cover" />`;
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function openProductSheet(productId = '') {
+      document.getElementById('prod-id').value = productId;
+      currentProductPhotoData = '';
+      if (productId) {
+        const p = state.products.find(item => item.id === productId);
+        if (!p) return;
+        document.getElementById('product-sheet-title').textContent = `Editar Peça • ${p.sku}`;
+        document.getElementById('prod-category').value = p.category;
+        document.getElementById('prod-sku').value = p.sku;
+        document.getElementById('prod-plating').value = p.plating || 'Ouro 18k';
+        document.getElementById('prod-supplier').value = p.supplier || '';
+        document.getElementById('prod-name').value = p.name;
+        document.getElementById('prod-qty').value = p.qty;
+        document.getElementById('prod-cost').value = p.cost;
+        document.getElementById('prod-price').value = p.price;
+        currentProductPhotoData = p.photo || '';
+        document.getElementById('prod-photo-preview').innerHTML = currentProductPhotoData
+          ? `<img src="${currentProductPhotoData}" class="w-full h-full object-cover" />`
+          : `<span class="text-[10px] font-bold text-[#856f56]">Sem Foto</span>`;
+      } else {
+        document.getElementById('product-sheet-title').textContent = 'Cadastrar Nova Peça';
+        document.getElementById('prod-category').value = 'Brinco';
+        document.getElementById('prod-plating').value = 'Ouro 18k';
+        document.getElementById('prod-supplier').value = '';
+        document.getElementById('prod-name').value = '';
+        document.getElementById('prod-qty').value = 5;
+        document.getElementById('prod-cost').value = '';
+        document.getElementById('prod-price').value = '';
+        document.getElementById('prod-photo-preview').innerHTML = `<svg class="w-6 h-6 text-[#856f56]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="text-[9px] font-bold text-[#856f56] mt-1">Foto</span>`;
+        autoGenerateSKU();
+      }
+      updateProdMarginPreview();
+      document.getElementById('sheet-product').classList.remove('hidden');
+    }
+
+    function submitProduct(event) {
+      event.preventDefault();
+      const id = document.getElementById('prod-id').value;
+      const sku = document.getElementById('prod-sku').value.trim().toUpperCase();
+      const category = document.getElementById('prod-category').value;
+      const plating = document.getElementById('prod-plating').value;
+      const payload = {
+        sku,
+        category,
+        plating,
+        supplier: document.getElementById('prod-supplier').value.trim(),
+        name: document.getElementById('prod-name').value.trim(),
+        qty: Math.max(0, parseInt(document.getElementById('prod-qty').value, 10) || 0),
+        cost: Number(document.getElementById('prod-cost').value || 0),
+        price: Number(document.getElementById('prod-price').value || 0),
+        photo: currentProductPhotoData || createStudioJewelryPhoto('hoops', sku, plating)
+      };
+
+      if (id) {
+        const idx = state.products.findIndex(p => p.id === id);
+        if (idx !== -1) state.products[idx] = { ...state.products[idx], ...payload };
+        showToast(`Peça ${sku} atualizada!`);
+      } else {
+        state.products.unshift({ id: 'p_' + Date.now(), ...payload });
+        showToast(`Peça ${sku} cadastrada no estoque!`);
+      }
+      saveState();
+      closeSheet('sheet-product');
+      renderAll();
+    }
+
+    // ==================== GASTOS & FORNECEDORES ====================
+    function setExpenseFilter(filter) {
+      expenseFilter = filter;
+      ['ALL', 'PECAS', 'OPERACIONAL', 'FORNECEDORES'].forEach(f => {
+        const btn = document.getElementById(`exp-tab-${f}`);
+        if (!btn) return;
+        btn.classList.toggle('bg-[#523f31]', f === filter);
+        btn.classList.toggle('text-white', f === filter);
+        btn.classList.toggle('text-[#523f31]', f !== filter);
+      });
+      renderExpenses();
+    }
+
+    function renderExpenses() {
+      const periodExpenses = filterByPeriod(state.expenses);
+      const catFilter = document.getElementById('expense-piece-filter').value;
+      const platFilter = document.getElementById('expense-plating-filter').value;
+      const listEl = document.getElementById('expenses-list');
+
+      if (expenseFilter === 'FORNECEDORES') {
+        const supMap = {};
+        state.expenses.forEach(e => {
+          const key = e.supplier || 'Fornecedor';
+          if (!supMap[key]) supMap[key] = { name: key, address: e.address || 'Endereço não cadastrado', total: 0, count: 0 };
+          supMap[key].total += Number(e.amount || 0);
+          supMap[key].count += 1;
+        });
+        const sups = Object.values(supMap).sort((a, b) => b.total - a.total);
+        listEl.innerHTML = sups.map(s => `
+          <div class="bg-white rounded-2xl p-3.5 border border-[#c6bdae]/80 space-y-1">
+            <div class="flex items-center justify-between">
+              <h4 class="text-xs font-extrabold text-[#523f31]">${s.name}</h4>
+              <span class="text-xs font-extrabold text-[#b91c1c] tabular-nums">${formatBRL(s.total)}</span>
+            </div>
+            <p class="text-[11px] text-[#856f56]">${s.address}</p>
+            <p class="text-[10px] font-bold text-[#523f31]">${s.count} compra(s) registrada(s)</p>
+          </div>
+        `).join('');
+        return;
+      }
+
+      const filtered = periodExpenses.filter(e => {
+        const matchTab = expenseFilter === 'ALL' || e.type === expenseFilter;
+        const matchCat = catFilter === 'ALL' || e.category === catFilter;
+        const matchPlat = platFilter === 'ALL' || e.plating === platFilter;
+        return matchTab && matchCat && matchPlat;
+      });
+
+      if (filtered.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-center text-[#856f56] py-6">Nenhum gasto encontrado para este filtro.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = filtered.map(e => {
+        const isPiece = e.type === 'PECAS';
+        return `
+          <div class="bg-white rounded-2xl p-3.5 border border-red-200/80 shadow-xs space-y-1.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold ${isPiece ? 'bg-red-100 text-[#b91c1c]' : 'bg-[#f5f2ed] text-[#523f31]'}">
+                  ${isPiece ? 'Gasto com Peças' : 'Gasto Geral'}
+                </span>
+                <span class="text-xs font-extrabold text-[#523f31]">${e.category}</span>
+                ${e.plating ? `<span class="px-2 py-0.5 rounded-lg bg-[#f5f2ed] border border-[#c6bdae] text-[10px] font-bold text-[#523f31]">${e.plating}</span>` : ''}
+              </div>
+              <span class="text-sm font-extrabold text-[#b91c1c] tabular-nums">↓ ${formatBRL(e.amount)}</span>
+            </div>
+
+            <div class="flex items-center justify-between text-[11px] text-[#856f56]">
+              <span>Fornecedor: <strong class="text-[#523f31]">${e.supplier}</strong></span>
+              <span>${formatDateBR(e.date)}</span>
+            </div>
+
+            ${isPiece && e.pieceQty ? `<p class="text-[11px] font-semibold text-[#523f31] tabular-nums">Lote com ${e.pieceQty} peça(s) • Média de ${formatBRL(e.amount / e.pieceQty)} / un.</p>` : ''}
+            ${e.address ? `<p class="text-[10px] text-[#856f56]">📍 ${e.address}</p>` : ''}
+            ${e.note ? `<p class="text-[10px] text-[#856f56] italic">${e.note}</p>` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    function toggleExpensePieceFields() {
+      const isPiece = document.getElementById('exp-type').value === 'PECAS';
+      document.getElementById('exp-piece-details-box').classList.toggle('hidden', !isPiece);
+    }
+
+    function updateExpenseAvgCostPreview() {
+      const qty = Math.max(1, Number(document.getElementById('exp-piece-qty').value || 1));
+      const amount = Number(document.getElementById('exp-amount').value || 0);
+      document.getElementById('exp-avg-unit-cost').textContent = `${formatBRL(amount / qty)} / un.`;
+    }
+
+    function openExpenseSheet() {
+      document.getElementById('exp-type').value = 'PECAS';
+      document.getElementById('exp-category').value = 'Brinco';
+      document.getElementById('exp-plating').value = 'Ouro 18k';
+      document.getElementById('exp-piece-qty').value = 10;
+      document.getElementById('exp-supplier').value = '';
+      document.getElementById('exp-amount').value = '';
+      document.getElementById('exp-address').value = '';
+      document.getElementById('exp-note').value = '';
+      const periodVal = document.getElementById('period-filter').value;
+      document.getElementById('exp-date').value = periodVal && periodVal !== 'ALL' ? `${periodVal}-05` : '2026-12-05';
+      toggleExpensePieceFields();
+      updateExpenseAvgCostPreview();
+      document.getElementById('sheet-expense').classList.remove('hidden');
+    }
+
+    function submitExpense(event) {
+      event.preventDefault();
+      const type = document.getElementById('exp-type').value;
+      const isPiece = type === 'PECAS';
+      const newExp = {
+        id: 'e_' + Date.now(),
+        type,
+        category: document.getElementById('exp-category').value,
+        plating: isPiece ? document.getElementById('exp-plating').value : '',
+        pieceQty: isPiece ? Math.max(1, parseInt(document.getElementById('exp-piece-qty').value, 10) || 1) : 0,
+        date: document.getElementById('exp-date').value,
+        supplier: document.getElementById('exp-supplier').value.trim(),
+        address: document.getElementById('exp-address').value.trim(),
+        amount: Number(document.getElementById('exp-amount').value || 0),
+        note: document.getElementById('exp-note').value.trim()
+      };
+      state.expenses.unshift(newExp);
+      saveState();
+      closeSheet('sheet-expense');
+      renderAll();
+      showToast('Saída financeira registrada!');
+    }
+
+    // ==================== CHARTS & BI ====================
+    function destroyChartIfExists(key) {
+      if (chartInstances[key]) {
+        chartInstances[key].destroy();
+        delete chartInstances[key];
+      }
+    }
+
     function renderCharts() {
       if (typeof Chart === 'undefined' || activeTab !== 'excel') return;
 
@@ -1495,7 +2324,36 @@
         { Indicador: 'Saldo Líquido (Caixa Real)', Valor: totalSales - investPieces - opExpenses }
       ]);
       XLSX.utils.book_append_sheet(wb, wsCash, 'Fluxo_de_Caixa');
-// ... existing code ... -->
+
+      // Aba 2: Vendas Detalhadas
+      const wsSales = XLSX.utils.json_to_sheet(state.sales.map(s => ({
+        Pedido: s.orderCode || s.id,
+        Data: s.date,
+        Cliente: s.client,
+        Telefone: s.phone || '',
+        Endereco: s.address || '',
+        Pecas: s.items.map(i => `${i.qty}x ${i.sku} (${i.name})`).join(' | '),
+        Forma_Pagamento: s.payment,
+        Subtotal_R$: s.subtotal || s.total,
+        Desconto_R$: s.discount || 0,
+        Total_Pago_R$: s.total,
+        Lucro_Liquido_R$: Number((s.total - (s.costTotal || 0)).toFixed(2))
+      })));
+      XLSX.utils.book_append_sheet(wb, wsSales, 'Vendas_Detalhadas');
+
+      // Aba 3: Estoque Atual
+      const wsStock = XLSX.utils.json_to_sheet(state.products.map(p => ({
+        Codigo_SKU: p.sku,
+        Categoria: p.category,
+        Tipo_de_Banho: p.plating,
+        Nome_Peca: p.name,
+        Quantidade_Atual: p.qty,
+        Custo_Unit_R$: p.cost,
+        Preco_Venda_R$: p.price,
+        Fornecedor: p.supplier || ''
+      })));
+      XLSX.utils.book_append_sheet(wb, wsStock, 'Estoque_Atual');
+
       // Aba 4: Gastos e Fornecedores (com Quantidade de Peças e Tipo de Banho)
       const wsExp = XLSX.utils.json_to_sheet(state.expenses.map(e => ({
         Data: e.date,
@@ -1565,9 +2423,43 @@
       renderBI();
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
+    // Garante exposição global de todas as funções usadas em atributos HTML inline
+    window.renderAll = renderAll;
+    window.switchTab = switchTab;
+    window.openSaleSheet = openSaleSheet;
+    window.openProductSheet = openProductSheet;
+    window.openExpenseSheet = openExpenseSheet;
+    window.openGoalSheet = openGoalSheet;
+    window.saveGoal = saveGoal;
+    window.closeSheet = closeSheet;
+    window.openSaleDetailModal = openSaleDetailModal;
+    window.deleteSale = deleteSale;
+    window.openZoomPhoto = openZoomPhoto;
+    window.exportExcel = exportExcel;
+    window.importExcel = importExcel;
+    window.setExpenseFilter = setExpenseFilter;
+    window.renderExpenses = renderExpenses;
+    window.renderStock = renderStock;
+    window.renderDashboard = renderDashboard;
+    window.addProductToSaleCart = addProductToSaleCart;
+    window.updateCartQty = updateCartQty;
+    window.renderSaleCatalogPicker = renderSaleCatalogPicker;
+    window.renderSaleTotals = renderSaleTotals;
+    window.submitSale = submitSale;
+    window.autoGenerateSKU = autoGenerateSKU;
+    window.updateProdMarginPreview = updateProdMarginPreview;
+    window.handleProductPhotoUpload = handleProductPhotoUpload;
+    window.submitProduct = submitProduct;
+    window.toggleExpensePieceFields = toggleExpensePieceFields;
+    window.updateExpenseAvgCostPreview = updateExpenseAvgCostPreview;
+    window.submitExpense = submitExpense;
+    window.maskPhoneInput = maskPhoneInput;
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', renderAll);
+    } else {
       renderAll();
-    });
+    }
   </script>
 </body>
 </html>
