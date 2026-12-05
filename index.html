@@ -10,6 +10,8 @@
 
   <!-- Chart.js para gráficos interativos -->
   <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Plugin de Rótulos de Dados para Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-datalabels@2.2.0/dist/chartjs-plugin-datalabels.min.js"></script>
 
   <!-- SheetJS para exportação/importação Excel (.xlsx) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
@@ -25,7 +27,7 @@
         extend: {
           colors: {
             avina: {
-              dark: '#523f31',
+              dark: '#352B28',
               bronze: '#856f56',
               gold: '#b79f7b',
               sand: '#c6bdae',
@@ -50,7 +52,7 @@
 
     body {
       background-color: #e6dfd5;
-      color: #523f31;
+      color: #352B28;
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       margin: 0;
       padding: 0;
@@ -123,25 +125,21 @@
   <div id="app-shell" class="relative w-full max-w-[480px] min-h-screen bg-[#f5f2ed] sm:border-x sm:border-[#c6bdae]/70 sm:shadow-2xl flex flex-col">
 
     <!-- ==================== FIXED TOP APP BAR ==================== -->
-    <header class="sticky top-0 bg-[#523f31] text-white px-5 pt-4 pb-3.5 shadow-md z-30">
-      <div class="flex items-center justify-between">
-        <div class="flex items-center gap-2.5">
-          <div class="w-9 h-9 rounded-2xl bg-[#856f56]/40 border border-[#b79f7b]/50 flex items-center justify-center">
-            <svg class="w-5 h-5 text-[#b79f7b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-              <path d="M6 3h12l4 6-10 13L2 9Z" />
-              <path d="M11 3 8 9l4 13 4-13-3-6" />
-              <path d="M2 9h20" />
-            </svg>
-          </div>
-          <div>
-            <h1 class="font-brand text-[28px] leading-none font-bold tracking-wider lowercase text-white">avina</h1>
-            <p class="text-[10px] tracking-[0.18em] uppercase text-[#c6bdae] font-medium mt-0.5">semijoias • gestão</p>
-          </div>
+    <header class="sticky top-0 bg-[#352B28] text-white px-5 pt-3.5 pb-3.5 shadow-md z-30">
+      <div class="flex items-center justify-between gap-3">
+        <!-- Logo oficial carregada do GitHub (logo-avina.png) ocupando o espaço do cabeçalho sem textos -->
+        <div class="flex items-center h-10">
+          <img
+            src="logo-avina.png"
+            alt="avina"
+            onerror="this.onerror=null; this.outerHTML='<span class=\'font-brand text-[32px] leading-none font-bold tracking-wider lowercase text-[#c6bdae]\'>avina</span>';"
+            class="h-9 w-auto max-w-[165px] object-contain mix-blend-lighten"
+          />
         </div>
 
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-2 shrink-0">
           <!-- Seletor de Período (Jan/2026 a Dez/2026 + Todo Período) -->
-          <select id="period-filter" onchange="renderAll()" aria-label="Filtrar período" class="bg-[#856f56]/55 text-white text-xs font-extrabold rounded-xl px-2.5 py-1.5 border border-[#b79f7b]/60 focus:outline-none cursor-pointer">
+          <select id="period-filter" onchange="onPeriodChange(this.value)" aria-label="Filtrar período" class="bg-[#856f56]/55 text-white text-xs font-extrabold rounded-xl px-2.5 py-1.5 border border-[#b79f7b]/60 focus:outline-none cursor-pointer">
             <option value="2026-12">Dez/2026</option>
             <option value="2026-11">Nov/2026</option>
             <option value="2026-10">Out/2026</option>
@@ -158,7 +156,7 @@
           </select>
 
           <!-- Botão Rápido Excel -->
-          <button onclick="exportExcel()" title="Exportar Planilha Excel (.xlsx)" class="w-9 h-9 rounded-xl bg-[#b79f7b] text-[#523f31] flex items-center justify-center shadow-sm active:scale-95 transition">
+          <button onclick="exportExcel()" title="Exportar Planilha Excel (.xlsx)" class="w-9 h-9 rounded-xl bg-[#b79f7b] text-[#352B28] flex items-center justify-center shadow-sm active:scale-95 transition">
             <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
               <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/>
               <polyline points="14 2 14 8 20 8"/>
@@ -179,7 +177,7 @@
       <section id="tab-inicio" class="space-y-4 animate-fade">
 
         <!-- Card Principal: Saldo Líquido & Lucro Real -->
-        <div class="bg-[#523f31] rounded-3xl p-5 text-white shadow-lg relative overflow-hidden">
+        <div class="bg-[#352B28] rounded-3xl p-5 text-white shadow-lg relative overflow-hidden">
           <div class="absolute -right-8 -top-8 w-36 h-36 rounded-full bg-[#b79f7b]/15 pointer-events-none"></div>
           <div class="flex items-center justify-between">
             <span class="text-xs font-medium text-[#c6bdae] uppercase tracking-wider">Saldo Líquido (Caixa Real)</span>
@@ -218,12 +216,12 @@
           <!-- Ticket Médio -->
           <div class="bg-white rounded-2xl p-3.5 border border-[#b79f7b]/70 shadow-xs">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-[#523f31]">Ticket Médio</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#352B28]">Ticket Médio</span>
               <span class="w-6 h-6 rounded-lg bg-[#f5f2ed] text-[#856f56] flex items-center justify-center">
                 <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
               </span>
             </div>
-            <p id="kpi-ticket-avg" class="mt-2 text-lg font-extrabold text-[#523f31] tabular-nums">R$ 0,00</p>
+            <p id="kpi-ticket-avg" class="mt-2 text-lg font-extrabold text-[#352B28] tabular-nums">R$ 0,00</p>
             <p id="kpi-pieces-sold" class="text-[11px] text-[#856f56] font-medium mt-0.5">0 peças vendidas</p>
           </div>
 
@@ -251,7 +249,7 @@
         <!-- Termômetro Entrada (Vendas) vs Saídas -->
         <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/70 shadow-xs space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#523f31]">Termômetro Entrada (Vendas) × Saídas</h3>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#352B28]">Termômetro Entrada (Vendas) × Saídas</h3>
             <span id="ratio-label" class="text-[11px] font-bold text-[#15803d] tabular-nums">Saudável</span>
           </div>
 
@@ -282,10 +280,10 @@
         <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/70 shadow-xs">
           <div class="flex items-center justify-between mb-2">
             <div>
-              <h3 class="text-xs font-bold uppercase tracking-wider text-[#523f31]">Meta de Faturamento</h3>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#352B28]">Meta de Faturamento</h3>
               <p id="goal-subtitle" class="text-xs text-[#856f56] mt-0.5 tabular-nums">R$ 0,00 de R$ 2.500,00</p>
             </div>
-            <button onclick="openGoalSheet()" class="px-2.5 py-1 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-[11px] font-bold text-[#523f31] active:scale-95">
+            <button onclick="openGoalSheet()" class="px-2.5 py-1 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-[11px] font-bold text-[#352B28] active:scale-95">
               Editar Meta
             </button>
           </div>
@@ -314,9 +312,43 @@
         <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/70 shadow-xs space-y-3">
           <div class="flex items-center justify-between">
             <div>
-              <h3 class="text-xs font-bold uppercase tracking-wider text-[#523f31]">Últimas Vendas</h3>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#352B28]">Últimas Vendas</h3>
               <p class="text-[10px] text-[#856f56]">Toque no nome da cliente para ver detalhes e WhatsApp</p>
             </div>
+            <button onclick="openSaleSheet()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#15803d] active:scale-95">
+              + Nova Venda
+            </button>
+          </div>
+
+          <!-- Busca rápida nas vendas -->
+          <div class="relative">
+            <svg class="w-3.5 h-3.5 text-[#856f56] absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="sales-history-search" oninput="renderDashboard()" placeholder="Filtrar vendas por cliente ou código..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae]/80 text-xs text-[#352B28] placeholder-[#856f56]/70 focus:outline-none focus:border-[#352B28]" />
+          </div>
+
+          <div id="recent-sales-list" class="space-y-2.5"></div>
+        </div>
+
+      </section>
+
+      <!-- ==================== TAB 2: ESTOQUE DE PEÇAS (SEM BOTÕES +/-) ==================== -->
+      <section id="tab-estoque" class="hidden space-y-4 animate-fade">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-[#352B28]">Catálogo & Estoque</h2>
+            <p id="stock-summary-subtitle" class="text-xs text-[#856f56]">0 modelos • 0 peças disponíveis</p>
+          </div>
+          <button onclick="openProductSheet()" class="px-3.5 py-2.5 rounded-2xl bg-[#352B28] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
+            <svg class="w-4 h-4 text-[#b79f7b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Nova Peça</span>
+          </button>
+        </div>
+
+        <!-- Barra de Busca -->
+        <div class="relative">
+          <svg class="w-4 h-4 text-[#856f56] absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <input type="text" id="stock-search" oninput="renderStock()" placeholder="Buscar por código (BR-01, CR-01), nome ou banho..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-[#c6bdae] text-sm text-[#352B28] placeholder-[#856f56]/70 focus:outline-none focus:border-[#352B28]" />
+        </div>
             <button onclick="openSaleSheet()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#15803d] active:scale-95">
               + Nova Venda
             </button>
@@ -369,9 +401,191 @@
       <section id="tab-gastos" class="hidden space-y-4 animate-fade">
         <div class="flex items-center justify-between">
           <div>
-            <h2 class="text-lg font-extrabold text-[#523f31]">Gastos & Fornecedores</h2>
+            <h2 class="text-lg font-extrabold text-[#352B28]">Gastos & Fornecedores</h2>
             <p class="text-xs text-[#856f56]">Compras de peças por banho e despesas gerais</p>
           </div>
+          <button onclick="openExpenseSheet()" class="px-3.5 py-2.5 rounded-2xl bg-[#b91c1c] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+            <span>Lançar Gasto</span>
+          </button>
+        </div>
+
+        <!-- Sub-abas: Todos / Gasto com Peças / Despesas / Fornecedores -->
+        <div class="grid grid-cols-4 gap-1.5 bg-[#e6dfd5] p-1 rounded-2xl">
+          <button onclick="setExpenseFilter('ALL')" id="exp-tab-ALL" class="py-2 rounded-xl text-[11px] font-bold bg-[#352B28] text-white transition">Todos</button>
+          <button onclick="setExpenseFilter('PECAS')" id="exp-tab-PECAS" class="py-2 rounded-xl text-[11px] font-bold text-[#352B28] transition">Peças</button>
+          <button onclick="setExpenseFilter('OPERACIONAL')" id="exp-tab-OPERACIONAL" class="py-2 rounded-xl text-[11px] font-bold text-[#352B28] transition">Despesas</button>
+          <button onclick="setExpenseFilter('FORNECEDORES')" id="exp-tab-FORNECEDORES" class="py-2 rounded-xl text-[11px] font-bold text-[#352B28] transition">Fornec.</button>
+        </div>
+
+        <!-- Filtros por Categoria e Tipo de Banho -->
+        <div id="expense-filters-bar" class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-[#856f56] mb-1">Categoria</label>
+            <select id="expense-piece-filter" onchange="renderExpenses()" class="w-full bg-white border border-[#c6bdae] rounded-xl px-2.5 py-2 text-xs font-semibold text-[#352B28]">
+              <option value="ALL">Todas Categorias</option>
+              <option value="Brinco">Brinco</option>
+              <option value="Colar">Colar</option>
+              <option value="Choker">Choker</option>
+              <option value="Anel">Anel</option>
+              <option value="Pulseira">Pulseira</option>
+              <option value="Conjunto">Conjunto</option>
+              <option value="Misto">Misto (Várias Peças)</option>
+              <option value="Embalagens">Embalagens / Saquinhos</option>
+              <option value="Taxas / Frete">Taxas / Frete / Outros</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-[#856f56] mb-1">Tipo de Banho</label>
+            <select id="expense-plating-filter" onchange="renderExpenses()" class="w-full bg-white border border-[#c6bdae] rounded-xl px-2.5 py-2 text-xs font-semibold text-[#352B28]">
+              <option value="ALL">Todos os Banhos</option>
+              <option value="Ouro 18k">Ouro 18k</option>
+              <option value="Prata 925">Prata 925</option>
+              <option value="Ródio Branco">Ródio Branco</option>
+              <option value="Misto">Misto</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Lista de Lançamentos de Gastos ou Fornecedores -->
+        <div id="expenses-list" class="space-y-3"></div>
+      </section>
+
+      <!-- ==================== TAB 4: GRÁFICOS & EXCEL (AMBIENTE BI VISUAL COMPLETO) ==================== -->
+      <section id="tab-excel" class="hidden space-y-4 animate-fade">
+        <div>
+          <h2 class="text-lg font-extrabold text-[#352B28]">Análises Gráficas & Excel</h2>
+          <p class="text-xs text-[#856f56]">Indicadores visuais da avina e base de dados .xlsx</p>
+        </div>
+
+        <!-- Gráfico 1: Barras Comparativo Mensal (Entrada (Vendas) vs Gasto com Peças vs Operacional) -->
+        <div class="bg-white rounded-3xl p-4 border border-[#c6bdae]/80 shadow-xs space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#352B28]">Fluxo Financeiro Comparativo</h3>
+              <p class="text-[11px] text-[#856f56]">Entrada (Vendas) × Gasto com Peças × Gastos Gerais</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-lg bg-[#f5f2ed] text-[10px] font-bold text-[#352B28]">R$</span>
+          </div>
+          <div class="relative h-56 w-full">
+            <canvas id="chart-cashflow"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 2: Rosca Faturamento por Categoria de Peça -->
+        <div class="bg-white rounded-3xl p-4 border border-[#c6bdae]/80 shadow-xs space-y-2">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#352B28]">Faturamento por Categoria</h3>
+            <p class="text-[11px] text-[#856f56]">Participação de cada linha nas vendas</p>
+          </div>
+          <div class="relative h-56 w-full">
+            <canvas id="chart-categories"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 3: Distribuição por Tipo de Banho (Ouro 18k, Prata 925, Ródio Branco) -->
+        <div class="bg-white rounded-3xl p-4 border border-[#c6bdae]/80 shadow-xs space-y-2">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#352B28]">Desempenho por Tipo de Banho</h3>
+            <p class="text-[11px] text-[#856f56]">Unidades vendidas vs estoque atual por banho</p>
+          </div>
+          <div class="relative h-52 w-full">
+            <canvas id="chart-plating"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 4: Formas de Pagamento -->
+        <div class="bg-white rounded-3xl p-4 border border-[#c6bdae]/80 shadow-xs space-y-2">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#352B28]">Formas de Pagamento</h3>
+            <p class="text-[11px] text-[#856f56]">Volume recebido por meio de pagamento</p>
+          </div>
+          <div class="relative h-48 w-full">
+            <canvas id="chart-payments"></canvas>
+          </div>
+        </div>
+
+        <!-- Ranking: Peças Mais Lucrativas -->
+        <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/70 shadow-xs space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#352B28] flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#b79f7b]" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Peças Mais Lucrativas
+          </h3>
+          <div id="top-products-ranking" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Ranking: Clientes VIP (Clicáveis para ver última compra) -->
+        <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/70 shadow-xs space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#352B28] flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#856f56]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Clientes VIP (Toque para ver detalhes)
+          </h3>
+          <div id="top-clients-ranking" class="space-y-2"></div>
+        </div>
+
+        <!-- Card Base de Dados Excel (.xlsx) -->
+        <div class="bg-white rounded-3xl p-4 border border-[#b79f7b] shadow-xs space-y-3">
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-[#15803d] flex items-center justify-center shrink-0">
+              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 6-6"/><path d="m9 9 6 6"/></svg>
+            </div>
+            <div>
+              <h3 class="text-sm font-extrabold text-[#352B28]">Base de Dados avina (.xlsx)</h3>
+              <p class="text-xs text-[#856f56]">Exporta 4 abas completas: Fluxo_de_Caixa, Vendas_Detalhadas, Estoque_Atual e Gastos_e_Fornecedores.</p>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-1">
+            <button onclick="exportExcel()" class="py-3 px-3 rounded-2xl bg-[#15803d] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Baixar Excel</span>
+            </button>
+
+            <label class="py-3 px-3 rounded-2xl bg-[#f5f2ed] border border-[#856f56] text-[#352B28] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
+              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>Importar Excel</span>
+              <input type="file" accept=".xlsx,.xls" onchange="importExcel(event)" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+      </section>
+
+    </main>
+
+    <!-- ==================== BARRA INFERIOR VERDADEIRAMENTE FIXA ==================== -->
+    <nav id="bottom-nav-fixed" class="bg-white border-t border-[#c6bdae]/80 px-2 pt-2 flex items-end justify-around shadow-[0_-6px_24px_rgba(53,43,40,0.08)]">
+
+      <!-- Botão 1: Início -->
+      <button onclick="switchTab('inicio')" id="nav-inicio" class="nav-btn flex flex-col items-center justify-center w-16 py-1 text-[#352B28] transition">
+        <svg class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
+          <polyline points="9 22 9 12 15 12 15 22"/>
+        </svg>
+        <span class="text-[11px] font-extrabold">Início</span>
+      </button>
+
+      <!-- Botão 2: Estoque -->
+      <button onclick="switchTab('estoque')" id="nav-estoque" class="nav-btn relative flex flex-col items-center justify-center w-16 py-1 text-[#856f56] transition">
+        <span id="nav-stock-badge" class="hidden absolute top-0.5 right-3 w-4 h-4 rounded-full bg-[#b91c1c] text-white text-[9px] font-extrabold flex items-center justify-center">!</span>
+        <svg class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M6 3h12l4 6-10 13L2 9Z"/>
+          <path d="M11 3 8 9l4 13 4-13-3-6"/>
+          <path d="M2 9h20"/>
+        </svg>
+        <span class="text-[11px] font-semibold">Estoque</span>
+      </button>
+
+      <!-- Botão Central Elevado (+ Vender) -->
+      <div class="flex flex-col items-center -mt-7">
+        <button onclick="openSaleSheet()" aria-label="Registrar Nova Venda" class="w-14 h-14 rounded-full bg-[#352B28] text-[#b79f7b] border-4 border-[#f5f2ed] shadow-xl flex items-center justify-center active:scale-90 transition">
+          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+        </button>
+        <span class="text-[11px] font-extrabold text-[#352B28] mt-1">Vender</span>
+      </div>
           <button onclick="openExpenseSheet()" class="px-3.5 py-2.5 rounded-2xl bg-[#b91c1c] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             <span>Lançar Gasto</span>
@@ -582,10 +796,10 @@
         <div class="px-5 pt-3 pb-3 bg-white rounded-t-3xl border-b border-[#c6bdae]/60 flex items-center justify-between shrink-0">
           <div>
             <div class="w-10 h-1 bg-[#c6bdae] rounded-full mb-2"></div>
-            <h3 class="text-base font-extrabold text-[#523f31]">Nova Venda • PDV avina</h3>
+            <h3 class="text-base font-extrabold text-[#352B28]">Nova Venda • PDV avina</h3>
             <p class="text-[11px] text-[#856f56]">Toque nas peças para adicionar e informe os dados da cliente</p>
           </div>
-          <button onclick="closeSheet('sheet-sale')" class="w-8 h-8 rounded-full bg-[#f5f2ed] text-[#523f31] flex items-center justify-center font-bold">✕</button>
+          <button onclick="closeSheet('sheet-sale')" class="w-8 h-8 rounded-full bg-[#f5f2ed] text-[#352B28] flex items-center justify-center font-bold">✕</button>
         </div>
 
         <form onsubmit="submitSale(event)" class="p-4 overflow-y-auto app-scroll space-y-3.5">
@@ -596,28 +810,28 @@
 
             <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[11px] font-bold text-[#523f31] mb-1">Nome da Cliente *</label>
-                <input type="text" id="sale-client" required placeholder="Ex: Mariana Silva" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
+                <label class="block text-[11px] font-bold text-[#352B28] mb-1">Nome da Cliente *</label>
+                <input type="text" id="sale-client" required placeholder="Ex: Mariana Silva" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-semibold text-[#352B28]" />
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-[#523f31] mb-1">WhatsApp / Telefone *</label>
-                <input type="tel" id="sale-phone" required oninput="maskPhoneInput(this)" placeholder="(31) 99999-9999" maxlength="15" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-semibold text-[#523f31] tabular-nums" />
+                <label class="block text-[11px] font-bold text-[#352B28] mb-1">WhatsApp / Telefone *</label>
+                <input type="tel" id="sale-phone" required oninput="maskPhoneInput(this)" placeholder="(31) 99999-9999" maxlength="15" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-semibold text-[#352B28] tabular-nums" />
               </div>
             </div>
 
             <div>
-              <label class="block text-[11px] font-bold text-[#523f31] mb-1">Endereço de Entrega *</label>
-              <input type="text" id="sale-address" required placeholder="Rua, nº, Bairro / Complemento" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
+              <label class="block text-[11px] font-bold text-[#352B28] mb-1">Endereço de Entrega *</label>
+              <input type="text" id="sale-address" required placeholder="Rua, nº, Bairro / Complemento" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-semibold text-[#352B28]" />
             </div>
 
             <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[11px] font-bold text-[#523f31] mb-1">Data da Venda *</label>
-                <input type="date" id="sale-date" required class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
+                <label class="block text-[11px] font-bold text-[#352B28] mb-1">Data da Venda *</label>
+                <input type="date" id="sale-date" required class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-semibold text-[#352B28]" />
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-[#523f31] mb-1">Forma de Pagamento *</label>
-                <select id="sale-payment" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-bold text-[#523f31]">
+                <label class="block text-[11px] font-bold text-[#352B28] mb-1">Forma de Pagamento *</label>
+                <select id="sale-payment" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-bold text-[#352B28]">
                   <option value="Pix">Pix</option>
                   <option value="Cartão de Crédito">Cartão de Crédito</option>
                   <option value="Cartão de Débito">Cartão de Débito</option>
@@ -637,7 +851,7 @@
             <!-- Busca rápida por código ou nome -->
             <div class="relative">
               <svg class="w-3.5 h-3.5 text-[#856f56] absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-              <input type="text" id="sale-quick-search" oninput="renderSaleCatalogPicker()" placeholder="Buscar peça por código (BR-01) ou nome..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
+              <input type="text" id="sale-quick-search" oninput="renderSaleCatalogPicker()" placeholder="Buscar peça por código (BR-01) ou nome..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-semibold text-[#352B28]" />
             </div>
 
             <!-- Lista horizontal visual de peças disponíveis -->
@@ -645,13 +859,13 @@
 
             <!-- Carrinho da Venda Atual -->
             <div class="pt-2 border-t border-[#f5f2ed] space-y-2">
-              <span class="block text-[11px] font-bold text-[#523f31]">Itens no Pedido:</span>
+              <span class="block text-[11px] font-bold text-[#352B28]">Itens no Pedido:</span>
               <div id="sale-cart-list" class="space-y-2"></div>
             </div>
 
             <!-- Campo Opcional de Desconto -->
             <div class="pt-2 border-t border-[#f5f2ed] flex items-center justify-between gap-3">
-              <label class="text-xs font-bold text-[#523f31]">Desconto (R$):</label>
+              <label class="text-xs font-bold text-[#352B28]">Desconto (R$):</label>
               <input type="number" id="sale-discount" value="0" min="0" step="0.01" oninput="renderSaleTotals()" class="w-28 px-3 py-1.5 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-right text-xs font-extrabold text-[#b91c1c] tabular-nums" />
             </div>
           </div>
@@ -691,10 +905,10 @@
         <div class="px-5 pt-3 pb-3 bg-white rounded-t-3xl border-b border-[#c6bdae]/60 flex items-center justify-between shrink-0">
           <div>
             <div class="w-10 h-1 bg-[#c6bdae] rounded-full mb-2"></div>
-            <h3 id="product-sheet-title" class="text-base font-extrabold text-[#523f31]">Cadastrar Nova Peça</h3>
+            <h3 id="product-sheet-title" class="text-base font-extrabold text-[#352B28]">Cadastrar Nova Peça</h3>
             <p class="text-[11px] text-[#856f56]">Código automático, tipo de banho, foto e margem</p>
           </div>
-          <button onclick="closeSheet('sheet-product')" class="w-8 h-8 rounded-full bg-[#f5f2ed] text-[#523f31] flex items-center justify-center font-bold">✕</button>
+          <button onclick="closeSheet('sheet-product')" class="w-8 h-8 rounded-full bg-[#f5f2ed] text-[#352B28] flex items-center justify-center font-bold">✕</button>
         </div>
 
         <form onsubmit="submitProduct(event)" class="p-4 overflow-y-auto app-scroll space-y-3.5">
@@ -707,9 +921,9 @@
               <span class="text-[9px] font-bold text-[#856f56] mt-1">Foto</span>
             </div>
             <div class="flex-1 space-y-1.5">
-              <p class="text-xs font-bold text-[#523f31]">Foto da Semijoia</p>
+              <p class="text-xs font-bold text-[#352B28]">Foto da Semijoia</p>
               <p class="text-[11px] text-[#856f56] leading-tight">Tire foto na hora ou escolha da galeria para exibir no estoque e no PDV.</p>
-              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#523f31] text-white text-[11px] font-bold cursor-pointer active:scale-95">
+              <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#352B28] text-white text-[11px] font-bold cursor-pointer active:scale-95">
                 <svg class="w-3.5 h-3.5 text-[#b79f7b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 <span>Escolher / Tirar Foto</span>
                 <input type="file" id="prod-photo-file" accept="image/*" onchange="handleProductPhotoUpload(event)" class="hidden" />
@@ -719,8 +933,8 @@
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[11px] font-bold text-[#523f31] mb-1">Categoria *</label>
-              <select id="prod-category" onchange="autoGenerateSKU()" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-bold text-[#523f31]">
+              <label class="block text-[11px] font-bold text-[#352B28] mb-1">Categoria *</label>
+              <select id="prod-category" onchange="autoGenerateSKU()" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-bold text-[#352B28]">
                 <option value="Brinco">Brinco (BR-)</option>
                 <option value="Colar">Colar (CR-)</option>
                 <option value="Choker">Choker (CK-)</option>
@@ -730,35 +944,35 @@
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-[#523f31] mb-1">Código SKU *</label>
-              <input type="text" id="prod-sku" required placeholder="BR-01" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-extrabold uppercase text-[#523f31]" />
+              <label class="block text-[11px] font-bold text-[#352B28] mb-1">Código SKU *</label>
+              <input type="text" id="prod-sku" required placeholder="BR-01" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-extrabold uppercase text-[#352B28]" />
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[11px] font-bold text-[#523f31] mb-1">Tipo de Banho *</label>
-              <select id="prod-plating" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-bold text-[#523f31]">
+              <label class="block text-[11px] font-bold text-[#352B28] mb-1">Tipo de Banho *</label>
+              <select id="prod-plating" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-bold text-[#352B28]">
                 <option value="Ouro 18k">Ouro 18k</option>
                 <option value="Prata 925">Prata 925</option>
                 <option value="Ródio Branco">Ródio Branco</option>
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-[#523f31] mb-1">Fornecedor</label>
-              <input type="text" id="prod-supplier" placeholder="Ex: Brutos Limeira" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
+              <label class="block text-[11px] font-bold text-[#352B28] mb-1">Fornecedor</label>
+              <input type="text" id="prod-supplier" placeholder="Ex: Brutos Limeira" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#352B28]" />
             </div>
           </div>
 
           <div>
-            <label class="block text-[11px] font-bold text-[#523f31] mb-1">Nome / Descrição da Peça *</label>
-            <input type="text" id="prod-name" required placeholder="Ex: Argola Orgânica Lisa" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
+            <label class="block text-[11px] font-bold text-[#352B28] mb-1">Nome / Descrição da Peça *</label>
+            <input type="text" id="prod-name" required placeholder="Ex: Argola Orgânica Lisa" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#352B28]" />
           </div>
 
           <div class="grid grid-cols-3 gap-2">
             <div>
-              <label class="block text-[11px] font-bold text-[#523f31] mb-1">Qtd. Estoque *</label>
-              <input type="number" id="prod-qty" required min="0" value="5" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-extrabold text-[#523f31] tabular-nums" />
+              <label class="block text-[11px] font-bold text-[#352B28] mb-1">Qtd. Estoque *</label>
+              <input type="number" id="prod-qty" required min="0" value="5" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-extrabold text-[#352B28] tabular-nums" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-[#b91c1c] mb-1">Custo (R$) *</label>
@@ -775,7 +989,7 @@
             <span id="prod-margin-preview" class="font-extrabold text-[#15803d] tabular-nums">↑ R$ 0,00 (0%)</span>
           </div>
 
-          <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#523f31] text-white font-extrabold text-sm shadow-md active:scale-98 transition">
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#352B28] text-white font-extrabold text-sm shadow-md active:scale-98 transition">
             Salvar Alterações no Estoque
           </button>
         </form>
@@ -788,16 +1002,16 @@
         <div class="px-5 pt-3 pb-3 bg-white rounded-t-3xl border-b border-[#c6bdae]/60 flex items-center justify-between shrink-0">
           <div>
             <div class="w-10 h-1 bg-[#c6bdae] rounded-full mb-2"></div>
-            <h3 class="text-base font-extrabold text-[#523f31]">Registrar Saída / Gasto</h3>
+            <h3 class="text-base font-extrabold text-[#352B28]">Registrar Saída / Gasto</h3>
             <p class="text-[11px] text-[#856f56]">Informe quantidade de peças e tipo de banho na compra</p>
           </div>
-          <button onclick="closeSheet('sheet-expense')" class="w-8 h-8 rounded-full bg-[#f5f2ed] text-[#523f31] flex items-center justify-center font-bold">✕</button>
+          <button onclick="closeSheet('sheet-expense')" class="w-8 h-8 rounded-full bg-[#f5f2ed] text-[#352B28] flex items-center justify-center font-bold">✕</button>
         </div>
 
         <form onsubmit="submitExpense(event)" class="p-4 overflow-y-auto app-scroll space-y-3.5">
           <div>
-            <label class="block text-[11px] font-bold text-[#523f31] mb-1">Tipo de Saída *</label>
-            <select id="exp-type" onchange="toggleExpensePieceFields()" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-bold text-[#523f31]">
+            <label class="block text-[11px] font-bold text-[#352B28] mb-1">Tipo de Saída *</label>
+            <select id="exp-type" onchange="toggleExpensePieceFields()" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-bold text-[#352B28]">
               <option value="PECAS">Gasto com Peças (Compra de Estoque)</option>
               <option value="OPERACIONAL">Gasto Operacional (Embalagens, Taxas, Frete)</option>
             </select>
@@ -805,8 +1019,8 @@
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[11px] font-bold text-[#523f31] mb-1">Categoria *</label>
-              <select id="exp-category" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#523f31]">
+              <label class="block text-[11px] font-bold text-[#352B28] mb-1">Categoria *</label>
+              <select id="exp-category" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#352B28]">
                 <option value="Brinco">Brinco</option>
                 <option value="Colar">Colar</option>
                 <option value="Choker">Choker</option>
@@ -819,8 +1033,8 @@
               </select>
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-[#523f31] mb-1">Data *</label>
-              <input type="date" id="exp-date" required class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
+              <label class="block text-[11px] font-bold text-[#352B28] mb-1">Data *</label>
+              <input type="date" id="exp-date" required class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#352B28]" />
             </div>
           </div>
 
@@ -829,8 +1043,8 @@
             <span class="block text-[11px] font-bold uppercase tracking-wider text-[#856f56]">Especificação das Peças Compradas</span>
             <div class="grid grid-cols-2 gap-2.5">
               <div>
-                <label class="block text-[11px] font-bold text-[#523f31] mb-1">Tipo de Banho *</label>
-                <select id="exp-plating" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-bold text-[#523f31]">
+                <label class="block text-[11px] font-bold text-[#352B28] mb-1">Tipo de Banho *</label>
+                <select id="exp-plating" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-bold text-[#352B28]">
                   <option value="Ouro 18k">Ouro 18k</option>
                   <option value="Prata 925">Prata 925</option>
                   <option value="Ródio Branco">Ródio Branco</option>
@@ -838,8 +1052,8 @@
                 </select>
               </div>
               <div>
-                <label class="block text-[11px] font-bold text-[#523f31] mb-1">Qtd. de Peças *</label>
-                <input type="number" id="exp-piece-qty" min="1" value="10" oninput="updateExpenseAvgCostPreview()" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-extrabold text-[#523f31] tabular-nums" />
+                <label class="block text-[11px] font-bold text-[#352B28] mb-1">Qtd. de Peças *</label>
+                <input type="number" id="exp-piece-qty" min="1" value="10" oninput="updateExpenseAvgCostPreview()" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-extrabold text-[#352B28] tabular-nums" />
               </div>
             </div>
             <div class="flex items-center justify-between text-[11px] pt-1">
@@ -850,8 +1064,8 @@
 
           <div class="grid grid-cols-2 gap-2.5">
             <div>
-              <label class="block text-[11px] font-bold text-[#523f31] mb-1">Fornecedor / Loja *</label>
-              <input type="text" id="exp-supplier" required placeholder="Ex: Brutos Limeira" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
+              <label class="block text-[11px] font-bold text-[#352B28] mb-1">Fornecedor / Loja *</label>
+              <input type="text" id="exp-supplier" required placeholder="Ex: Brutos Limeira" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#352B28]" />
             </div>
             <div>
               <label class="block text-[11px] font-bold text-[#b91c1c] mb-1">Valor Total Pago (R$) *</label>
@@ -860,13 +1074,13 @@
           </div>
 
           <div>
-            <label class="block text-[11px] font-bold text-[#523f31] mb-1">Endereço / Contato do Fornecedor</label>
-            <input type="text" id="exp-address" placeholder="Ex: Av. Costa e Silva, 420 - Limeira/SP" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
+            <label class="block text-[11px] font-bold text-[#352B28] mb-1">Endereço / Contato do Fornecedor</label>
+            <input type="text" id="exp-address" placeholder="Ex: Av. Costa e Silva, 420 - Limeira/SP" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#352B28]" />
           </div>
 
           <div>
-            <label class="block text-[11px] font-bold text-[#523f31] mb-1">Observação / Detalhes</label>
-            <input type="text" id="exp-note" placeholder="Ex: Lote com argolas e colares ponto de luz" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
+            <label class="block text-[11px] font-bold text-[#352B28] mb-1">Observação / Detalhes</label>
+            <input type="text" id="exp-note" placeholder="Ex: Lote com argolas e colares ponto de luz" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#352B28]" />
           </div>
 
           <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#b91c1c] text-white font-extrabold text-sm shadow-md active:scale-98 transition">
@@ -879,7 +1093,7 @@
     <!-- ==================== MODAL: DETALHES COMPLETOS DA VENDA (AO CLICAR NO NOME DA CLIENTE) ==================== -->
     <div id="modal-sale-detail" onclick="closeSheet('modal-sale-detail')" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-[2px] flex justify-center items-end sm:items-center p-0 sm:p-4">
       <div onclick="event.stopPropagation()" class="bg-[#f5f2ed] w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl border border-[#b79f7b] animate-sheet">
-        <div class="px-5 pt-4 pb-3 bg-[#523f31] text-white rounded-t-3xl flex items-center justify-between shrink-0">
+        <div class="px-5 pt-4 pb-3 bg-[#352B28] text-white rounded-t-3xl flex items-center justify-between shrink-0">
           <div>
             <span id="detail-sale-id" class="text-[10px] font-bold uppercase tracking-widest text-[#b79f7b]">PEDIDO #001</span>
             <h3 id="detail-sale-client" class="text-lg font-extrabold text-white mt-0.5">Nome da Cliente</h3>
@@ -897,14 +1111,14 @@
     <div id="sheet-goal" class="hidden fixed inset-0 z-[55] bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-5">
       <div class="bg-white rounded-3xl p-5 w-full max-w-xs border border-[#c6bdae] shadow-2xl space-y-4 animate-fade">
         <div class="flex items-center justify-between">
-          <h3 class="text-base font-extrabold text-[#523f31]">Meta de Faturamento</h3>
-          <button onclick="closeSheet('sheet-goal')" class="w-7 h-7 rounded-full bg-[#f5f2ed] text-[#523f31] font-bold text-xs">✕</button>
+          <h3 class="text-base font-extrabold text-[#352B28]">Meta de Faturamento</h3>
+          <button onclick="closeSheet('sheet-goal')" class="w-7 h-7 rounded-full bg-[#f5f2ed] text-[#352B28] font-bold text-xs">✕</button>
         </div>
         <div>
           <label class="block text-xs font-semibold text-[#856f56] mb-1">Valor da meta mensal (R$)</label>
-          <input type="number" id="goal-input" step="50" min="100" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-base font-extrabold text-[#523f31] tabular-nums" />
+          <input type="number" id="goal-input" step="50" min="100" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-base font-extrabold text-[#352B28] tabular-nums" />
         </div>
-        <button onclick="saveGoal()" class="w-full py-3 rounded-2xl bg-[#523f31] text-white font-bold text-xs">Salvar Meta</button>
+        <button onclick="saveGoal()" class="w-full py-3 rounded-2xl bg-[#352B28] text-white font-bold text-xs">Salvar Meta</button>
       </div>
     </div>
 
@@ -913,15 +1127,15 @@
       <div onclick="event.stopPropagation()" class="bg-white rounded-3xl overflow-hidden max-w-sm w-full shadow-2xl border border-[#b79f7b] animate-fade">
         <div class="relative aspect-square bg-[#f5f2ed]">
           <img id="zoom-photo-img" src="" alt="Foto ampliada" class="w-full h-full object-cover" />
-          <button onclick="closeSheet('modal-photo-zoom')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-[#523f31]/90 text-white font-bold flex items-center justify-center shadow-md">✕</button>
+          <button onclick="closeSheet('modal-photo-zoom')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-[#352B28]/90 text-white font-bold flex items-center justify-center shadow-md">✕</button>
         </div>
         <div class="p-4 flex items-center justify-between">
           <div>
             <div class="flex items-center gap-1.5">
-              <span id="zoom-photo-sku" class="px-2 py-0.5 rounded-lg bg-[#523f31] text-[#b79f7b] text-[11px] font-extrabold">BR-01</span>
-              <span id="zoom-photo-plating" class="px-2 py-0.5 rounded-lg bg-[#f5f2ed] border border-[#c6bdae] text-[#523f31] text-[10px] font-bold">Ouro 18k</span>
+              <span id="zoom-photo-sku" class="px-2 py-0.5 rounded-lg bg-[#352B28] text-[#b79f7b] text-[11px] font-extrabold">BR-01</span>
+              <span id="zoom-photo-plating" class="px-2 py-0.5 rounded-lg bg-[#f5f2ed] border border-[#c6bdae] text-[#352B28] text-[10px] font-bold">Ouro 18k</span>
             </div>
-            <h4 id="zoom-photo-name" class="text-sm font-bold text-[#523f31] mt-1">Nome da Peça</h4>
+            <h4 id="zoom-photo-name" class="text-sm font-bold text-[#352B28] mt-1">Nome da Peça</h4>
           </div>
           <span id="zoom-photo-price" class="text-base font-extrabold text-[#15803d] tabular-nums">R$ 0,00</span>
         </div>
@@ -934,12 +1148,22 @@
   <script>
     const STORAGE_KEY = 'avina_gestao_2026_12m_v6';
     let activeTab = 'inicio';
+    let selectedPeriod = '2026-12';
     let stockCategoryFilter = 'ALL';
     let stockPlatingFilter = 'ALL';
     let expenseFilter = 'ALL';
     let saleCart = [];
     let currentProductPhotoData = '';
     const chartInstances = {};
+
+    if (typeof Chart !== 'undefined' && typeof ChartDataLabels !== 'undefined') {
+      Chart.register(ChartDataLabels);
+    }
+
+    function onPeriodChange(val) {
+      selectedPeriod = val || '2026-12';
+      renderAll();
+    }
 
     // ==================== HELPER FUNCTIONS ====================
     function formatBRL(val) {
@@ -969,7 +1193,7 @@
       const container = document.getElementById('toast-container');
       if (!container) return;
       const toast = document.createElement('div');
-      const bg = type === 'error' ? 'bg-[#b91c1c] text-white' : 'bg-[#523f31] text-white border border-[#b79f7b]';
+      const bg = type === 'error' ? 'bg-[#b91c1c] text-white' : 'bg-[#352B28] text-white border border-[#b79f7b]';
       toast.className = `${bg} px-4 py-2.5 rounded-2xl text-xs font-bold shadow-xl animate-fade text-center`;
       toast.textContent = msg;
       container.appendChild(toast);
@@ -997,7 +1221,7 @@
         <rect width="240" height="240" fill="url(#bg)"/>
         <circle cx="120" cy="112" r="56" fill="none" stroke="url(#metal)" stroke-width="11"/>
         <circle cx="120" cy="168" r="9" fill="#ffffff" stroke="url(#metal)" stroke-width="3"/>
-        <text x="120" y="214" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#523f31">${sku} • ${plating}</text>
+        <text x="120" y="214" text-anchor="middle" font-family="sans-serif" font-size="14" font-weight="bold" fill="#352B28">${sku} • ${plating}</text>
       </svg>`;
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
@@ -1278,7 +1502,7 @@
         const btn = document.getElementById(`nav-${t}`);
         if (sec) sec.classList.toggle('hidden', t !== tabName);
         if (btn) {
-          btn.classList.toggle('text-[#523f31]', t === tabName);
+          btn.classList.toggle('text-[#352B28]', t === tabName);
           btn.classList.toggle('text-[#856f56]', t !== tabName);
         }
       });
@@ -1327,7 +1551,8 @@
     // ==================== PERIOD FILTER ====================
     function populatePeriodFilter() {
       const sel = document.getElementById('period-filter');
-      const current = sel.value || '2026-12';
+      if (!sel) return;
+      const current = selectedPeriod || sel.value || '2026-12';
       const months = new Set([
         '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06',
         '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'
@@ -1348,10 +1573,12 @@
       } else {
         sel.value = '2026-12';
       }
+      selectedPeriod = sel.value;
     }
 
     function filterByPeriod(arr) {
-      const p = document.getElementById('period-filter').value;
+      const sel = document.getElementById('period-filter');
+      const p = selectedPeriod || (sel ? sel.value : '2026-12');
       if (p === 'ALL') return arr;
       return arr.filter(item => item.date && item.date.startsWith(p));
     }
@@ -1421,7 +1648,7 @@
       }
 
       // Meta
-      const periodVal = document.getElementById('period-filter').value;
+      const periodVal = selectedPeriod;
       const goalTarget = periodVal === 'ALL' ? (state.goal || 2000) * 12 : (state.goal || 2000);
       const pct = Math.min(100, (totalSales / goalTarget) * 100);
       const rem = Math.max(0, goalTarget - totalSales);
@@ -1436,12 +1663,12 @@
       const navBadge = document.getElementById('nav-stock-badge');
       if (lowItems.length > 0) {
         lowBox.classList.remove('hidden');
-        navBadge.classList.remove('hidden');
+      // Low stock cards
         document.getElementById('low-stock-list').innerHTML = lowItems.map(p => `
           <div onclick="openProductSheet('${p.id}')" class="shrink-0 bg-white border border-red-200 rounded-xl p-2 flex items-center gap-2 cursor-pointer">
             ${renderThumb(p.sku, 'w-9 h-9 rounded-lg')}
             <div>
-              <p class="text-[11px] font-extrabold text-[#523f31]">${p.sku}</p>
+              <p class="text-[11px] font-extrabold text-[#352B28]">${p.sku}</p>
               <p class="text-[10px] font-bold text-[#b91c1c]">Restam ${p.qty} un.</p>
             </div>
           </div>
@@ -1472,8 +1699,8 @@
             <div onclick="openSaleDetailModal('${s.id}')" class="p-3 rounded-2xl bg-[#f5f2ed] hover:bg-[#ebe4d8] border border-[#c6bdae]/60 flex items-center justify-between gap-2.5 cursor-pointer transition">
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
-                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-[#523f31] text-[#b79f7b]">${s.orderCode || 'AV'}</span>
-                  <span class="text-xs font-extrabold text-[#523f31] underline decoration-[#b79f7b] truncate">${s.client}</span>
+                  <span class="text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-[#352B28] text-[#b79f7b]">${s.orderCode || 'AV'}</span>
+                  <span class="text-xs font-extrabold text-[#352B28] underline decoration-[#b79f7b] truncate">${s.client}</span>
                 </div>
                 <p class="text-[11px] text-[#856f56] truncate mt-0.5">${itemsSummary} • ${s.payment}</p>
                 <p class="text-[10px] text-[#856f56]/80 mt-0.5">${formatDateBR(s.date)}</p>
@@ -1507,7 +1734,7 @@
           </div>
           <div>
             <span class="text-[#856f56] font-semibold block">Endereço de Entrega:</span>
-            <span class="font-bold text-[#523f31]">${s.address || 'Retirada / Não informado'}</span>
+            <span class="font-bold text-[#352B28]">${s.address || 'Retirada / Não informado'}</span>
           </div>
           <div class="flex items-center justify-between pt-1 border-t border-[#f5f2ed]">
             <span class="text-[#856f56] font-semibold">Pagamento:</span>
@@ -1522,11 +1749,11 @@
               <div class="flex items-center gap-2 min-w-0">
                 ${renderThumb(i.sku, 'w-10 h-10 rounded-xl')}
                 <div class="min-w-0">
-                  <p class="text-xs font-extrabold text-[#523f31] truncate">${i.sku} • ${i.name}</p>
+                  <p class="text-xs font-extrabold text-[#352B28] truncate">${i.sku} • ${i.name}</p>
                   <p class="text-[10px] text-[#856f56]">${i.qty} un. × ${formatBRL(i.price)}</p>
                 </div>
               </div>
-              <span class="text-xs font-extrabold text-[#523f31] tabular-nums">${formatBRL(i.qty * i.price)}</span>
+              <span class="text-xs font-extrabold text-[#352B28] tabular-nums">${formatBRL(i.qty * i.price)}</span>
             </div>
           `).join('')}
         </div>
@@ -1601,10 +1828,10 @@
         <button type="button" onclick="addProductToSaleCart('${p.id}')" class="shrink-0 w-28 p-2 rounded-2xl bg-[#f5f2ed] hover:bg-[#ebe4d8] border border-[#c6bdae] text-left transition active:scale-95">
           <img src="${p.photo || createStudioJewelryPhoto('hoops', p.sku, p.plating)}" alt="${p.sku}" class="w-full h-16 object-cover rounded-xl mb-1.5 border border-[#c6bdae]/60" />
           <div class="flex items-center justify-between">
-            <span class="text-[10px] font-extrabold text-[#523f31]">${p.sku}</span>
+            <span class="text-[10px] font-extrabold text-[#352B28]">${p.sku}</span>
             <span class="text-[9px] font-bold text-[#856f56]">${p.qty} un.</span>
           </div>
-          <p class="text-[10px] text-[#523f31] truncate font-medium">${p.name}</p>
+          <p class="text-[10px] text-[#352B28] truncate font-medium">${p.name}</p>
           <p class="text-[11px] font-extrabold text-[#15803d] tabular-nums mt-0.5">${formatBRL(p.price)}</p>
         </button>
       `).join('');
@@ -1660,13 +1887,13 @@
         list.innerHTML = saleCart.map(c => `
           <div class="flex items-center justify-between bg-[#f5f2ed] px-3 py-2 rounded-xl border border-[#c6bdae]/70">
             <div class="min-w-0">
-              <p class="text-xs font-extrabold text-[#523f31] truncate">${c.sku} • ${c.name}</p>
+              <p class="text-xs font-extrabold text-[#352B28] truncate">${c.sku} • ${c.name}</p>
               <p class="text-[10px] text-[#15803d] font-bold tabular-nums">${formatBRL(c.price)} cada</p>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              <button type="button" onclick="updateCartQty('${c.productId}', -1)" class="w-6 h-6 rounded-lg bg-white border border-[#c6bdae] font-extrabold text-xs text-[#523f31]">-</button>
-              <span class="text-xs font-extrabold text-[#523f31] w-4 text-center tabular-nums">${c.qty}</span>
-              <button type="button" onclick="updateCartQty('${c.productId}', 1)" class="w-6 h-6 rounded-lg bg-[#523f31] font-extrabold text-xs text-white">+</button>
+              <button type="button" onclick="updateCartQty('${c.productId}', -1)" class="w-6 h-6 rounded-lg bg-white border border-[#c6bdae] font-extrabold text-xs text-[#352B28]">-</button>
+              <span class="text-xs font-extrabold text-[#352B28] w-4 text-center tabular-nums">${c.qty}</span>
+              <button type="button" onclick="updateCartQty('${c.productId}', 1)" class="w-6 h-6 rounded-lg bg-[#352B28] font-extrabold text-xs text-white">+</button>
             </div>
           </div>
         `).join('');
@@ -1732,7 +1959,7 @@
       const categories = ['ALL', 'Brinco', 'Colar', 'Choker', 'Anel', 'Pulseira', 'Conjunto'];
       document.getElementById('stock-category-pills').innerHTML = categories.map(cat => {
         const active = stockCategoryFilter === cat;
-        return `<button onclick="stockCategoryFilter='${cat}'; renderStock()" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-[#523f31] text-white' : 'bg-white text-[#523f31] border border-[#c6bdae]'}">${cat === 'ALL' ? 'Todas' : cat}</button>`;
+        return `<button onclick="stockCategoryFilter='${cat}'; renderStock()" class="shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold transition ${active ? 'bg-[#352B28] text-white' : 'bg-white text-[#352B28] border border-[#c6bdae]'}">${cat === 'ALL' ? 'Todas' : cat}</button>`;
       }).join('');
 
       const platings = ['ALL', 'Ouro 18k', 'Prata 925', 'Ródio Branco'];
@@ -1767,10 +1994,10 @@
               ${renderThumb(p.sku, 'w-16 h-16 rounded-2xl')}
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-lg bg-[#523f31] text-[#b79f7b] text-[10px] font-extrabold">${p.sku}</span>
-                  <span class="px-2 py-0.5 rounded-lg bg-[#f5f2ed] border border-[#c6bdae] text-[#523f31] text-[10px] font-bold">${p.plating}</span>
+                  <span class="px-2 py-0.5 rounded-lg bg-[#352B28] text-[#b79f7b] text-[10px] font-extrabold">${p.sku}</span>
+                  <span class="px-2 py-0.5 rounded-lg bg-[#f5f2ed] border border-[#c6bdae] text-[#352B28] text-[10px] font-bold">${p.plating}</span>
                 </div>
-                <h4 class="text-xs font-extrabold text-[#523f31] truncate mt-1">${p.name}</h4>
+                <h4 class="text-xs font-extrabold text-[#352B28] truncate mt-1">${p.name}</h4>
                 <div class="flex items-center gap-2 mt-1 text-[11px] tabular-nums">
                   <span class="font-extrabold text-[#15803d]">Venda: ${formatBRL(p.price)}</span>
                   <span class="text-[#856f56]">• Lucro +${formatBRL(profitUnit)}</span>
@@ -1782,7 +2009,7 @@
               <span class="px-2.5 py-1 rounded-xl text-[11px] font-extrabold tabular-nums ${low ? 'bg-red-100 text-[#b91c1c]' : 'bg-emerald-50 text-[#15803d]'}">
                 ${p.qty} un.
               </span>
-              <button onclick="openProductSheet('${p.id}')" class="px-2.5 py-1 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-[11px] font-bold text-[#523f31] active:scale-95">
+              <button onclick="openProductSheet('${p.id}')" class="px-2.5 py-1 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-[11px] font-bold text-[#352B28] active:scale-95">
                 Editar
               </button>
             </div>
@@ -1908,9 +2135,9 @@
       ['ALL', 'PECAS', 'OPERACIONAL', 'FORNECEDORES'].forEach(f => {
         const btn = document.getElementById(`exp-tab-${f}`);
         if (!btn) return;
-        btn.classList.toggle('bg-[#523f31]', f === filter);
+        btn.classList.toggle('bg-[#352B28]', f === filter);
         btn.classList.toggle('text-white', f === filter);
-        btn.classList.toggle('text-[#523f31]', f !== filter);
+        btn.classList.toggle('text-[#352B28]', f !== filter);
       });
       renderExpenses();
     }
@@ -1933,11 +2160,11 @@
         listEl.innerHTML = sups.map(s => `
           <div class="bg-white rounded-2xl p-3.5 border border-[#c6bdae]/80 space-y-1">
             <div class="flex items-center justify-between">
-              <h4 class="text-xs font-extrabold text-[#523f31]">${s.name}</h4>
+              <h4 class="text-xs font-extrabold text-[#352B28]">${s.name}</h4>
               <span class="text-xs font-extrabold text-[#b91c1c] tabular-nums">${formatBRL(s.total)}</span>
             </div>
             <p class="text-[11px] text-[#856f56]">${s.address}</p>
-            <p class="text-[10px] font-bold text-[#523f31]">${s.count} compra(s) registrada(s)</p>
+            <p class="text-[10px] font-bold text-[#352B28]">${s.count} compra(s) registrada(s)</p>
           </div>
         `).join('');
         return;
@@ -1961,21 +2188,21 @@
           <div class="bg-white rounded-2xl p-3.5 border border-red-200/80 shadow-xs space-y-1.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-1.5 flex-wrap">
-                <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold ${isPiece ? 'bg-red-100 text-[#b91c1c]' : 'bg-[#f5f2ed] text-[#523f31]'}">
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold ${isPiece ? 'bg-red-100 text-[#b91c1c]' : 'bg-[#f5f2ed] text-[#352B28]'}">
                   ${isPiece ? 'Gasto com Peças' : 'Gasto Geral'}
                 </span>
-                <span class="text-xs font-extrabold text-[#523f31]">${e.category}</span>
-                ${e.plating ? `<span class="px-2 py-0.5 rounded-lg bg-[#f5f2ed] border border-[#c6bdae] text-[10px] font-bold text-[#523f31]">${e.plating}</span>` : ''}
+                <span class="text-xs font-extrabold text-[#352B28]">${e.category}</span>
+                ${e.plating ? `<span class="px-2 py-0.5 rounded-lg bg-[#f5f2ed] border border-[#c6bdae] text-[10px] font-bold text-[#352B28]">${e.plating}</span>` : ''}
               </div>
               <span class="text-sm font-extrabold text-[#b91c1c] tabular-nums">↓ ${formatBRL(e.amount)}</span>
             </div>
 
             <div class="flex items-center justify-between text-[11px] text-[#856f56]">
-              <span>Fornecedor: <strong class="text-[#523f31]">${e.supplier}</strong></span>
+              <span>Fornecedor: <strong class="text-[#352B28]">${e.supplier}</strong></span>
               <span>${formatDateBR(e.date)}</span>
             </div>
 
-            ${isPiece && e.pieceQty ? `<p class="text-[11px] font-semibold text-[#523f31] tabular-nums">Lote com ${e.pieceQty} peça(s) • Média de ${formatBRL(e.amount / e.pieceQty)} / un.</p>` : ''}
+            ${isPiece && e.pieceQty ? `<p class="text-[11px] font-semibold text-[#352B28] tabular-nums">Lote com ${e.pieceQty} peça(s) • Média de ${formatBRL(e.amount / e.pieceQty)} / un.</p>` : ''}
             ${e.address ? `<p class="text-[10px] text-[#856f56]">📍 ${e.address}</p>` : ''}
             ${e.note ? `<p class="text-[10px] text-[#856f56] italic">${e.note}</p>` : ''}
           </div>
@@ -2041,16 +2268,26 @@
       }
     }
 
+    function formatCompactBRL(val) {
+      const n = Number(val || 0);
+      if (n >= 1000) return `R$${(n / 1000).toFixed(1).replace('.', ',')}k`;
+      return `R$${Math.round(n)}`;
+    }
+
     function renderCharts() {
       if (typeof Chart === 'undefined' || activeTab !== 'excel') return;
 
+      if (typeof ChartDataLabels !== 'undefined' && !Chart.registry.plugins.get('datalabels')) {
+        Chart.register(ChartDataLabels);
+      }
+
       Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
-      Chart.defaults.color = '#523f31';
+      Chart.defaults.color = '#352B28';
 
       const filteredSales = filterByPeriod(state.sales);
       const filteredExpenses = filterByPeriod(state.expenses);
 
-      // 1. Gráfico de Barras Comparativo Mês a Mês (Jan/26 a Dez/26)
+      // 1. Gráfico de Barras Comparativo (Se mês selecionado: mostra o mês em foco + vizinhos; se ALL: todos os 12 meses)
       const monthMap = {};
       [
         '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06',
@@ -2073,16 +2310,21 @@
         else monthMap[ym].opVal += Number(e.amount || 0);
       });
 
-      const sortedMonths = Object.keys(monthMap).sort();
+      const allMonthsSorted = Object.keys(monthMap).sort();
+      const targetMonths = selectedPeriod === 'ALL'
+        ? allMonthsSorted
+        : allMonthsSorted.filter(ym => ym === selectedPeriod);
+
       const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
-      const monthLabels = sortedMonths.map(ym => {
+      const monthLabels = targetMonths.map(ym => {
         const [y, m] = ym.split('-');
-        return `${monthNames[Number(m) - 1]}/${y.slice(2)}`;
+        return `${monthNames[Number(m) - 1]}/${y}`;
       });
 
       destroyChartIfExists('cashflow');
       const ctxCash = document.getElementById('chart-cashflow');
       if (ctxCash) {
+        const isSingleMonth = targetMonths.length === 1;
         chartInstances.cashflow = new Chart(ctxCash, {
           type: 'bar',
           data: {
@@ -2090,37 +2332,49 @@
             datasets: [
               {
                 label: 'Entrada (Vendas)',
-                data: sortedMonths.map(m => monthMap[m].inVal),
+                data: targetMonths.map(m => Number(monthMap[m].inVal.toFixed(2))),
                 backgroundColor: '#15803d',
-                borderRadius: 6
+                borderRadius: 8
               },
               {
                 label: 'Gasto com Peças',
-                data: sortedMonths.map(m => monthMap[m].piecesVal),
+                data: targetMonths.map(m => Number(monthMap[m].piecesVal.toFixed(2))),
                 backgroundColor: '#b91c1c',
-                borderRadius: 6
+                borderRadius: 8
               },
               {
                 label: 'Gastos Gerais',
-                data: sortedMonths.map(m => monthMap[m].opVal),
+                data: targetMonths.map(m => Number(monthMap[m].opVal.toFixed(2))),
                 backgroundColor: '#f87171',
-                borderRadius: 6
+                borderRadius: 8
               }
             ]
           },
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } } },
+            layout: { padding: { top: 22 } },
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } },
+              datalabels: {
+                display: true,
+                anchor: 'end',
+                align: 'top',
+                offset: 2,
+                color: '#352B28',
+                font: { size: isSingleMonth ? 11 : 8, weight: 'bold' },
+                formatter: (value) => value > 0 ? (isSingleMonth ? formatBRL(value) : formatCompactBRL(value)) : ''
+              }
+            },
             scales: {
               y: { beginAtZero: true, grid: { color: '#e6dfd5' }, ticks: { font: { size: 10 } } },
-              x: { grid: { display: false }, ticks: { font: { size: 9, weight: 'bold' } } }
+              x: { grid: { display: false }, ticks: { font: { size: 10, weight: 'bold' } } }
             }
           }
         });
       }
 
-      // 2. Gráfico de Rosca: Faturamento por Categoria (respeita o filtro do topo)
+      // 2. Gráfico de Rosca: Faturamento por Categoria (respeita o filtro do topo + rótulo de dados)
       const catRevenue = {};
       filteredSales.forEach(s => {
         s.items.forEach(i => {
@@ -2134,13 +2388,16 @@
       const ctxCat = document.getElementById('chart-categories');
       if (ctxCat) {
         const catLabels = Object.keys(catRevenue);
+        const catValues = Object.values(catRevenue).map(v => Number(v.toFixed(2)));
+        const catTotal = catValues.reduce((a, b) => a + b, 0);
+
         chartInstances.categories = new Chart(ctxCat, {
           type: 'doughnut',
           data: {
             labels: catLabels.length ? catLabels : ['Sem vendas'],
             datasets: [{
-              data: catLabels.length ? Object.values(catRevenue) : [1],
-              backgroundColor: ['#523f31', '#15803d', '#b79f7b', '#856f56', '#c6bdae', '#3f6212'],
+              data: catValues.length ? catValues : [1],
+              backgroundColor: ['#352B28', '#15803d', '#b79f7b', '#856f56', '#9a8c7a', '#3f6212'],
               borderWidth: 2,
               borderColor: '#ffffff'
             }]
@@ -2148,13 +2405,26 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '62%',
-            plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } } }
+            cutout: '52%',
+            plugins: {
+              legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } },
+              datalabels: {
+                display: catValues.length > 0,
+                color: '#ffffff',
+                font: { size: 9, weight: 'extrabold' },
+                textAlign: 'center',
+                formatter: (value) => {
+                  if (!catTotal || value <= 0) return '';
+                  const pct = Math.round((value / catTotal) * 100);
+                  return pct >= 7 ? `${formatCompactBRL(value)}\n(${pct}%)` : '';
+                }
+              }
+            }
           }
         });
       }
 
-      // 3. Gráfico por Tipo de Banho (Vendidas no período vs Estoque Atual)
+      // 3. Gráfico por Tipo de Banho (Vendidas no período vs Estoque Atual + rótulo de dados)
       const platings = ['Ouro 18k', 'Prata 925', 'Ródio Branco'];
       const soldByPlating = { 'Ouro 18k': 0, 'Prata 925': 0, 'Ródio Branco': 0 };
       const stockByPlating = { 'Ouro 18k': 0, 'Prata 925': 0, 'Ródio Branco': 0 };
@@ -2179,13 +2449,13 @@
             labels: platings,
             datasets: [
               {
-                label: 'Unid. Vendidas',
+                label: 'Unid. Vendidas (Período)',
                 data: platings.map(pl => soldByPlating[pl]),
                 backgroundColor: '#15803d',
                 borderRadius: 6
               },
               {
-                label: 'Em Estoque',
+                label: 'Em Estoque Atual',
                 data: platings.map(pl => stockByPlating[pl]),
                 backgroundColor: '#b79f7b',
                 borderRadius: 6
@@ -2196,16 +2466,28 @@
             indexAxis: 'y',
             responsive: true,
             maintainAspectRatio: false,
-            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } } },
+            layout: { padding: { right: 32 } },
+            plugins: {
+              legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } },
+              datalabels: {
+                display: true,
+                anchor: 'end',
+                align: 'right',
+                offset: 4,
+                color: '#352B28',
+                font: { size: 10, weight: 'bold' },
+                formatter: (value) => `${value} un.`
+              }
+            },
             scales: {
-              x: { beginAtZero: true, grid: { color: '#e6dfd5' }, ticks: { stepSize: 1, font: { size: 10 } } },
+              x: { beginAtZero: true, grid: { color: '#e6dfd5' }, ticks: { stepSize: 2, font: { size: 10 } } },
               y: { grid: { display: false }, ticks: { font: { size: 10, weight: 'bold' } } }
             }
           }
         });
       }
 
-      // 4. Gráfico Formas de Pagamento (respeita o filtro do topo)
+      // 4. Gráfico Formas de Pagamento (respeita o filtro do topo + rótulo de dados)
       const payMap = {};
       filteredSales.forEach(s => {
         payMap[s.payment] = (payMap[s.payment] || 0) + Number(s.total || 0);
@@ -2215,13 +2497,16 @@
       const ctxPay = document.getElementById('chart-payments');
       if (ctxPay) {
         const payLabels = Object.keys(payMap);
+        const payValues = Object.values(payMap).map(v => Number(v.toFixed(2)));
+        const payTotal = payValues.reduce((a, b) => a + b, 0);
+
         chartInstances.payments = new Chart(ctxPay, {
           type: 'doughnut',
           data: {
             labels: payLabels.length ? payLabels : ['Sem dados'],
             datasets: [{
-              data: payLabels.length ? Object.values(payMap) : [1],
-              backgroundColor: ['#15803d', '#523f31', '#856f56', '#b79f7b'],
+              data: payValues.length ? payValues : [1],
+              backgroundColor: ['#15803d', '#352B28', '#856f56', '#b79f7b'],
               borderWidth: 2,
               borderColor: '#ffffff'
             }]
@@ -2229,8 +2514,21 @@
           options: {
             responsive: true,
             maintainAspectRatio: false,
-            cutout: '58%',
-            plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } } }
+            cutout: '50%',
+            plugins: {
+              legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } },
+              datalabels: {
+                display: payValues.length > 0,
+                color: '#ffffff',
+                font: { size: 9, weight: 'extrabold' },
+                textAlign: 'center',
+                formatter: (value) => {
+                  if (!payTotal || value <= 0) return '';
+                  const pct = Math.round((value / payTotal) * 100);
+                  return pct >= 7 ? `${formatCompactBRL(value)}\n(${pct}%)` : '';
+                }
+              }
+            }
           }
         });
       }
@@ -2259,10 +2557,10 @@
         topProdEl.innerHTML = topProds.map((p, idx) => `
           <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-[#f5f2ed]">
             <div class="flex items-center gap-2.5 min-w-0">
-              <span class="w-5 h-5 rounded-full bg-[#523f31] text-[#b79f7b] text-[10px] font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
+              <span class="w-5 h-5 rounded-full bg-[#352B28] text-[#b79f7b] text-[10px] font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
               ${renderThumb(p.sku, 'w-9 h-9 rounded-lg')}
               <div class="min-w-0">
-                <p class="text-xs font-bold text-[#523f31] truncate">${p.sku} • ${p.name}</p>
+                <p class="text-xs font-bold text-[#352B28] truncate">${p.sku} • ${p.name}</p>
                 <p class="text-[10px] text-[#856f56]">${p.qty} unidade(s) vendida(s)</p>
               </div>
             </div>
@@ -2290,7 +2588,7 @@
             <div class="flex items-center gap-2.5">
               <span class="w-5 h-5 rounded-full bg-[#856f56] text-white text-[10px] font-extrabold flex items-center justify-center">${idx + 1}</span>
               <div>
-                <p class="text-xs font-bold text-[#523f31] underline decoration-[#b79f7b]">${c.name}</p>
+                <p class="text-xs font-bold text-[#352B28] underline decoration-[#b79f7b]">${c.name}</p>
                 <p class="text-[10px] text-[#856f56]">${c.orders} compra(s)</p>
               </div>
             </div>
@@ -2425,6 +2723,7 @@
 
     // Garante exposição global de todas as funções usadas em atributos HTML inline
     window.renderAll = renderAll;
+    window.onPeriodChange = onPeriodChange;
     window.switchTab = switchTab;
     window.openSaleSheet = openSaleSheet;
     window.openProductSheet = openProductSheet;
