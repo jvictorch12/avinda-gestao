@@ -140,9 +140,21 @@
         </div>
 
         <div class="flex items-center gap-2">
-          <!-- Seletor de Período -->
-          <select id="period-filter" onchange="renderAll()" aria-label="Filtrar período" class="bg-[#856f56]/45 text-white text-xs font-semibold rounded-xl px-2.5 py-1.5 border border-[#b79f7b]/40 focus:outline-none">
-            <option value="ALL">Todo Período</option>
+          <!-- Seletor de Período (Jan/2026 a Dez/2026 + Todo Período) -->
+          <select id="period-filter" onchange="renderAll()" aria-label="Filtrar período" class="bg-[#856f56]/55 text-white text-xs font-extrabold rounded-xl px-2.5 py-1.5 border border-[#b79f7b]/60 focus:outline-none cursor-pointer">
+            <option value="2026-12">Dez/2026</option>
+            <option value="2026-11">Nov/2026</option>
+            <option value="2026-10">Out/2026</option>
+            <option value="2026-09">Set/2026</option>
+            <option value="2026-08">Ago/2026</option>
+            <option value="2026-07">Jul/2026</option>
+            <option value="2026-06">Jun/2026</option>
+            <option value="2026-05">Mai/2026</option>
+            <option value="2026-04">Abr/2026</option>
+            <option value="2026-03">Mar/2026</option>
+            <option value="2026-02">Fev/2026</option>
+            <option value="2026-01">Jan/2026</option>
+            <option value="ALL">Ano 2026 (Todos)</option>
           </select>
 
           <!-- Botão Rápido Excel -->
@@ -920,10 +932,9 @@
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    const STORAGE_KEY = 'avina_db_2026_v3';
+    const STORAGE_KEY = 'avina_gestao_2026_12m_v5';
 
     // Gerador de fotos vetoriais/SVG de estúdio em alta nitidez
-    function createStudioJewelryPhoto(type, sku, plating = 'Ouro 18k') {
 // ... existing code ... -->
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
@@ -936,7 +947,7 @@
           name: 'Argola Orgânica Lisa',
           category: 'Brinco',
           plating: 'Ouro 18k',
-          qty: 9,
+          qty: 12,
           cost: 24.00,
           price: 79.90,
           supplier: 'Brutos Limeira Ouro',
@@ -960,7 +971,7 @@
           name: 'Colar Ponto de Luz Veneziana',
           category: 'Colar',
           plating: 'Ouro 18k',
-          qty: 6,
+          qty: 8,
           cost: 34.00,
           price: 109.90,
           supplier: 'Galeria Guaporé Joias',
@@ -972,7 +983,7 @@
           name: 'Choker Aro Rígido Minimalista',
           category: 'Choker',
           plating: 'Prata 925',
-          qty: 5,
+          qty: 6,
           cost: 32.00,
           price: 99.90,
           supplier: 'Galeria Guaporé Joias',
@@ -984,7 +995,7 @@
           name: 'Anel Solitário Cristal Regulável',
           category: 'Anel',
           plating: 'Ródio Branco',
-          qty: 2,
+          qty: 1,
           cost: 19.50,
           price: 64.90,
           supplier: 'Ateliê São José',
@@ -996,7 +1007,7 @@
           name: 'Pulseira Elo Português Coração',
           category: 'Pulseira',
           plating: 'Prata 925',
-          qty: 7,
+          qty: 9,
           cost: 26.00,
           price: 84.90,
           supplier: 'Brutos Limeira Ouro',
@@ -1008,7 +1019,7 @@
           name: 'Conjunto Classic Colar + Brinco',
           category: 'Conjunto',
           plating: 'Ouro 18k',
-          qty: 4,
+          qty: 5,
           cost: 49.00,
           price: 149.90,
           supplier: 'Galeria Guaporé Joias',
@@ -1017,98 +1028,89 @@
         {
           id: 'p8',
           sku: 'BR-03',
-          name: 'Ear Cuff Três Fileiras Zircônia',
+          name: 'Ear Cuff Trio Zircônias Cristal',
           category: 'Brinco',
-          plating: 'Ouro 18k',
-          qty: 6,
+          plating: 'Prata 925',
+          qty: 7,
           cost: 22.00,
           price: 74.90,
           supplier: 'Ateliê São José',
-          photo: createStudioJewelryPhoto('hoops', 'BR-03', 'Ouro 18k')
+          photo: createStudioJewelryPhoto('drop', 'BR-03', 'Prata 925')
         },
         {
           id: 'p9',
-          sku: 'AN-02',
-          name: 'Anel Aparador Cravejado Fino',
-          category: 'Anel',
-          plating: 'Prata 925',
-          qty: 5,
-          cost: 18.00,
-          price: 59.90,
-          supplier: 'Brutos Limeira Ouro',
-          photo: createStudioJewelryPhoto('ring', 'AN-02', 'Prata 925')
+          sku: 'CR-02',
+          name: 'Colar Gravatinha Coração Liso',
+          category: 'Colar',
+          plating: 'Ródio Branco',
+          qty: 4,
+          cost: 36.00,
+          price: 119.90,
+          supplier: 'Galeria Guaporé Joias',
+          photo: createStudioJewelryPhoto('necklace', 'CR-02', 'Ródio Branco')
         }
       ];
 
-      const clients = [
+      const clientsPool = [
         { name: 'Camila Andrade', phone: '(31) 99842-1104', address: 'Rua das Acácias, 145 - Centro, Itabira/MG' },
         { name: 'Beatriz Oliveira', phone: '(31) 98715-6630', address: 'Av. João Pinheiro, 890, Apto 202 - Pará, Itabira/MG' },
         { name: 'Juliana Costa', phone: '(31) 99610-3389', address: 'Rua Tiradentes, 52 - Campestre, Itabira/MG' },
         { name: 'Fernanda Martins', phone: '(31) 99124-7750', address: 'Rua Esmeraldas, 310 - Amazonas, Itabira/MG' },
-        { name: 'Mariana Souza', phone: '(31) 99432-8812', address: 'Av. Carlos Drummond de Andrade, 412 - Centro, Itabira/MG' },
-        { name: 'Larissa Almeida', phone: '(31) 98890-4521', address: 'Rua Topázio, 78 - Areão, Itabira/MG' },
-        { name: 'Amanda Ribeiro', phone: '(31) 99765-3098', address: 'Rua Água Santa, 230 - Água Fresca, Itabira/MG' },
-        { name: 'Gabriela Ferreira', phone: '(31) 99218-6409', address: 'Av. Mauro Ribeiro, 1120 - Esplanada da Estação, Itabira/MG' },
-        { name: 'Isabela Santos', phone: '(31) 98654-1927', address: 'Rua Safira, 95 - Major Lage de Cima, Itabira/MG' },
-        { name: 'Letícia Carvalho', phone: '(31) 99543-8210', address: 'Rua Mestre Emílio, 340 - Pará, Itabira/MG' },
-        { name: 'Rafaela Gomes', phone: '(31) 99321-5574', address: 'Rua Diamante, 61 - Gabiroba, Itabira/MG' },
-        { name: 'Natália Rocha', phone: '(31) 98976-4013', address: 'Av. Cristina Gazire, 518 - Juca Rosa, Itabira/MG' },
-        { name: 'Carolina Mendes', phone: '(31) 99801-7365', address: 'Rua das Flores, 184 - Vila Piedade, Itabira/MG' },
-        { name: 'Patrícia Dias', phone: '(31) 99109-2846', address: 'Rua José de Alencar, 275 - Machado, Itabira/MG' },
-        { name: 'Sofia Barbosa', phone: '(31) 98532-9140', address: 'Rua Turmalina, 112 - Bela Vista, Itabira/MG' }
+        { name: 'Larissa Nogueira', phone: '(31) 99430-2218', address: 'Av. Mauro Ribeiro, 610 - Esplanada da Estação, Itabira/MG' },
+        { name: 'Mariana Souza', phone: '(31) 98891-4402', address: 'Rua Água Santa, 214 - Centro, Itabira/MG' },
+        { name: 'Patrícia Gomes', phone: '(31) 99512-8874', address: 'Rua Doutor Guerra, 98 - Gabiroba, Itabira/MG' },
+        { name: 'Gabriela Mendes', phone: '(31) 99208-5519', address: 'Av. Carlos Drummond de Andrade, 430 - Centro, Itabira/MG' },
+        { name: 'Renata Carvalho', phone: '(31) 98674-9012', address: 'Rua Salvino Pascoal Patrocínio, 175 - Vila Paciência, Itabira/MG' },
+        { name: 'Amanda Ferreira', phone: '(31) 99741-3095', address: 'Rua Irmãos D’Caux, 320 - Major Lage, Itabira/MG' },
+        { name: 'Letícia Ribeiro', phone: '(31) 99388-1267', address: 'Rua Humberto Campos, 88 - João XXIII, Itabira/MG' },
+        { name: 'Carolina Barbosa', phone: '(31) 98520-7431', address: 'Av. Brasil, 540 - Amazonas, Itabira/MG' }
       ];
 
-      const paymentMethods = ['Pix', 'Cartão de Crédito', 'Pix', 'Cartão de Débito', 'Dinheiro', 'Pix', 'Cartão de Crédito'];
-      const saleDays = ['02', '05', '08', '11', '14', '17', '20', '23', '26', '28'];
+      const paymentMethods = ['Pix', 'Cartão de Crédito', 'Cartão de Débito', 'Dinheiro'];
+      const saleDays = ['02', '05', '08', '11', '14', '17', '20', '23', '25', '28'];
 
       const sales = [];
+      const expenses = [];
       let orderCounter = 1001;
 
-      // Gera exatamente 10 vendas por mês de Janeiro (01) a Novembro (11) de 2026 = 110 vendas
-      for (let month = 1; month <= 11; month++) {
+      // Gera exatamente 10 vendas por mês de Janeiro (01) a Dezembro (12) de 2026 = 120 vendas
+      for (let month = 1; month <= 12; month++) {
         const mm = String(month).padStart(2, '0');
+
         for (let idx = 0; idx < 10; idx++) {
-          const seed = (month * 13) + (idx * 7);
-          const clientObj = clients[(month * 3 + idx * 2) % clients.length];
-          const payment = paymentMethods[(month + idx) % paymentMethods.length];
-          const dateStr = `2026-${mm}-${saleDays[idx]}`;
-
-          const pPrimary = products[(seed) % products.length];
-          const qtyPrimary = (idx === 3 || idx === 8) ? 2 : 1;
-
+          const clientObj = clientsPool[(month * 3 + idx) % clientsPool.length];
+          const primaryProd = products[(month + idx) % products.length];
           const items = [
             {
-              productId: pPrimary.id,
-              sku: pPrimary.sku,
-              name: pPrimary.name,
-              category: pPrimary.category,
-              plating: pPrimary.plating,
-              qty: qtyPrimary,
-              price: pPrimary.price,
-              cost: pPrimary.cost
+              productId: primaryProd.id,
+              sku: primaryProd.sku,
+              name: primaryProd.name,
+              category: primaryProd.category,
+              plating: primaryProd.plating,
+              qty: 1,
+              price: primaryProd.price,
+              cost: primaryProd.cost
             }
           ];
 
-          // Adiciona uma segunda peça em 60% das vendas para compor tickets variados
+          // Em 6 das 10 vendas do mês, adiciona uma segunda peça para variar o ticket
           if (idx % 5 !== 0) {
-            const pSecondary = products[(seed + 3) % products.length];
-            if (pSecondary.id !== pPrimary.id) {
-              items.push({
-                productId: pSecondary.id,
-                sku: pSecondary.sku,
-                name: pSecondary.name,
-                category: pSecondary.category,
-                plating: pSecondary.plating,
-                qty: 1,
-                price: pSecondary.price,
-                cost: pSecondary.cost
-              });
-            }
+            const secondProd = products[(month + idx + 3) % products.length];
+            items.push({
+              productId: secondProd.id,
+              sku: secondProd.sku,
+              name: secondProd.name,
+              category: secondProd.category,
+              plating: secondProd.plating,
+              qty: 1,
+              price: secondProd.price,
+              cost: secondProd.cost
+            });
           }
 
-          const subtotal = Number(items.reduce((acc, it) => acc + (it.qty * it.price), 0).toFixed(2));
-          const costTotal = Number(items.reduce((acc, it) => acc + (it.qty * it.cost), 0).toFixed(2));
-          const discount = (idx === 4 || idx === 9) ? 10.00 : 0;
+          const subtotal = Number(items.reduce((acc, it) => acc + it.qty * it.price, 0).toFixed(2));
+          const costTotal = Number(items.reduce((acc, it) => acc + it.qty * it.cost, 0).toFixed(2));
+          const discount = idx === 2 || idx === 7 ? 10.00 : 0;
           const total = Number(Math.max(0, subtotal - discount).toFixed(2));
 
           sales.push({
@@ -1117,8 +1119,8 @@
             client: clientObj.name,
             phone: clientObj.phone,
             address: clientObj.address,
-            date: dateStr,
-            payment,
+            date: `2026-${mm}-${saleDays[idx]}`,
+            payment: paymentMethods[(month + idx) % paymentMethods.length],
             items,
             subtotal,
             discount,
@@ -1126,55 +1128,48 @@
             costTotal
           });
         }
-      }
 
-      // Ordena da venda mais recente (Novembro/2026) para a mais antiga (Janeiro/2026)
-      sales.reverse();
+        // Lançamentos mensais de Gasto com Peças e Gasto Operacional (Jan a Dez/2026)
+        const monthCats = ['Brinco', 'Colar', 'Choker', 'Anel', 'Pulseira', 'Conjunto'];
+        const monthPlatings = ['Ouro 18k', 'Prata 925', 'Ródio Branco'];
+        const catPick = monthCats[(month - 1) % monthCats.length];
+        const platPick = monthPlatings[(month - 1) % monthPlatings.length];
+        const qtyPurchased = 10 + (month % 5) * 2;
+        const pieceExpenseVal = Number((qtyPurchased * (22 + (month % 4) * 2.5)).toFixed(2));
 
-      const monthlyExpenseTemplates = [
-        { month: '01', cat: 'Brinco', plating: 'Ouro 18k', qty: 16, sup: 'Brutos Limeira Ouro', addr: 'Av. Costa e Silva, 420 - Limeira/SP', amt: 360.00, note: 'Reposição inicial de argolas e brincos ouro 18k', opCat: 'Embalagens', opSup: 'Gráfica Boutique', opAmt: 68.00, opNote: 'Caixinhas personalizadas avina + tags' },
-        { month: '02', cat: 'Colar', plating: 'Prata 925', qty: 12, sup: 'Galeria Guaporé Joias', addr: 'Rua Guaporé, 118 - Belo Horizonte/MG', amt: 340.00, note: 'Colares veneziana e chokers Prata 925', opCat: 'Taxas / Frete', opSup: 'Correios / Logística', opAmt: 42.00, opNote: 'Frete sedex reposição BH' },
-        { month: '03', cat: 'Conjunto', plating: 'Ouro 18k', qty: 10, sup: 'Brutos Limeira Ouro', addr: 'Av. Costa e Silva, 420 - Limeira/SP', amt: 420.00, note: 'Lote especial Dia da Mulher - Conjuntos Classic', opCat: 'Embalagens', opSup: 'Gráfica Boutique', opAmt: 55.00, opNote: 'Saquinhos de veludo bege avina' },
-        { month: '04', cat: 'Anel', plating: 'Ródio Branco', qty: 15, sup: 'Ateliê São José', addr: 'Rua São José, 85 - São José do Rio Preto/SP', amt: 285.00, note: 'Anéis solitários e aparadores Ródio Branco', opCat: 'Taxas / Frete', opSup: 'Sacolas Kraft & Fitas', opAmt: 38.00, opNote: 'Fitas de cetim personalizadas' },
-        { month: '05', cat: 'Conjunto', plating: 'Ouro 18k', qty: 14, sup: 'Galeria Guaporé Joias', addr: 'Rua Guaporé, 118 - Belo Horizonte/MG', amt: 510.00, note: 'Coleção Dia das Mães - Colares e Conjuntos', opCat: 'Embalagens', opSup: 'Gráfica Boutique', opAmt: 79.00, opNote: 'Kits presenteáveis Dia das Mães' },
-        { month: '06', cat: 'Pulseira', plating: 'Prata 925', qty: 14, sup: 'Brutos Limeira Ouro', addr: 'Av. Costa e Silva, 420 - Limeira/SP', amt: 350.00, note: 'Pulseiras elo português e chokers Namorados', opCat: 'Taxas / Frete', opSup: 'Impulsionamento Instagram', opAmt: 60.00, opNote: 'Campanha Dia dos Namorados' },
-        { month: '07', cat: 'Brinco', plating: 'Ródio Branco', qty: 14, sup: 'Ateliê São José', addr: 'Rua São José, 85 - São José do Rio Preto/SP', amt: 330.00, note: 'Brincos gota cravejada e ear cuffs', opCat: 'Embalagens', opSup: 'Embalagens & Cia', opAmt: 44.00, opNote: 'Certificados de garantia 1 ano' },
-        { month: '08', cat: 'Choker', plating: 'Ouro 18k', qty: 12, sup: 'Galeria Guaporé Joias', addr: 'Rua Guaporé, 118 - Belo Horizonte/MG', amt: 375.00, note: 'Chokers aro rígido e pontos de luz', opCat: 'Taxas / Frete', opSup: 'Correios / Logística', opAmt: 46.00, opNote: 'Frete envio mercadorias' },
-        { month: '09', cat: 'Misto', plating: 'Ouro 18k', qty: 16, sup: 'Brutos Limeira Ouro', addr: 'Av. Costa e Silva, 420 - Limeira/SP', amt: 430.00, note: 'Lote Primavera - Brincos, anéis e colares', opCat: 'Embalagens', opSup: 'Gráfica Boutique', opAmt: 62.00, opNote: 'Reposição de caixas e flanelas mágicas' },
-        { month: '10', cat: 'Colar', plating: 'Prata 925', qty: 14, sup: 'Galeria Guaporé Joias', addr: 'Rua Guaporé, 118 - Belo Horizonte/MG', amt: 390.00, note: 'Lote Prata 925 e Ródio Branco', opCat: 'Taxas / Frete', opSup: 'Impulsionamento Instagram', opAmt: 55.00, opNote: 'Divulgação coleção outono/primavera' },
-        { month: '11', cat: 'Misto', plating: 'Ouro 18k', qty: 18, sup: 'Brutos Limeira Ouro', addr: 'Av. Costa e Silva, 420 - Limeira/SP', amt: 495.00, note: 'Lote Black Friday e pré-festas de fim de ano', opCat: 'Embalagens', opSup: 'Gráfica Boutique', opAmt: 74.00, opNote: 'Caixas douradas edição fim de ano avina' }
-      ];
-
-      const expenses = [];
-      monthlyExpenseTemplates.slice().reverse().forEach(tpl => {
         expenses.push({
-          id: `e_pecas_${tpl.month}`,
+          id: `e_pecas_2026_${mm}`,
           type: 'PECAS',
-          category: tpl.cat,
-          plating: tpl.plating,
-          pieceQty: tpl.qty,
-          date: `2026-${tpl.month}-03`,
-          supplier: tpl.sup,
-          address: tpl.addr,
-          amount: tpl.amt,
-          note: tpl.note
+          category: catPick,
+          plating: platPick,
+          pieceQty: qtyPurchased,
+          date: `2026-${mm}-01`,
+          supplier: month % 2 === 0 ? 'Galeria Guaporé Joias' : 'Brutos Limeira Ouro',
+          address: month % 2 === 0 ? 'Rua Guaporé, 118 - Belo Horizonte/MG' : 'Av. Costa e Silva, 420 - Limeira/SP',
+          amount: pieceExpenseVal,
+          note: `Reposição mensal ${mm}/2026 • Lote ${catPick} (${platPick})`
         });
+
         expenses.push({
-          id: `e_op_${tpl.month}`,
+          id: `e_op_2026_${mm}`,
           type: 'OPERACIONAL',
-          category: tpl.opCat,
+          category: month % 2 === 0 ? 'Embalagens' : 'Taxas / Frete',
           plating: '',
           pieceQty: 0,
-          date: `2026-${tpl.month}-09`,
-          supplier: tpl.opSup,
-          address: 'Centro - Itabira/MG',
-          amount: tpl.opAmt,
-          note: tpl.opNote
+          date: `2026-${mm}-06`,
+          supplier: month % 2 === 0 ? 'Gráfica Boutique' : 'Logística & Maquininha',
+          address: 'Itabira/MG',
+          amount: Number((54 + (month % 4) * 11).toFixed(2)),
+          note: month % 2 === 0 ? 'Caixinhas personalizadas avina e tags' : 'Taxas de cartão e entregas locais'
         });
-      });
+      }
+
+      // Ordenar das mais recentes (Dez/2026) para as mais antigas (Jan/2026)
+      sales.sort((a, b) => b.date.localeCompare(a.date) || b.orderCode.localeCompare(a.orderCode));
+      expenses.sort((a, b) => b.date.localeCompare(a.date));
 
       return {
-        goal: 2500,
+        goal: 2000,
         products,
         sales,
         expenses
@@ -1182,178 +1177,30 @@
     }
 
     let state = loadState();
-    let activeTab = 'inicio';
-    let stockCategoryFilter = 'ALL';
-    let stockPlatingFilter = 'ALL';
-    let expenseTypeFilter = 'ALL';
-    let currentSaleCart = [];
-    let currentProductPhoto = '';
-    let chartInstances = {};
-    let hasInitializedDefaultPeriod = false;
-            plating: 'Prata 925',
-            pieceQty: 8,
-            date: d0,
-            supplier: 'Galeria Guaporé Joias',
-            address: 'Rua Guaporé, 118 - Belo Horizonte/MG',
-            amount: 192.00,
-            note: 'Chokers e pulseiras em Prata 925'
-          },
-          {
-            id: 'e3',
-            type: 'OPERACIONAL',
-            category: 'Embalagens',
-            plating: '',
-            pieceQty: 0,
-            date: d2,
-            supplier: 'Gráfica Boutique',
-            address: 'Centro - Pedido WhatsApp',
-            amount: 58.00,
-            note: 'Caixinhas personalizadas avina + saquinhos de veludo'
-          }
-        ]
-      };
-    }
-
-    let state = loadState();
-    let activeTab = 'inicio';
-    let stockCategoryFilter = 'ALL';
-    let stockPlatingFilter = 'ALL';
-    let expenseTypeFilter = 'ALL';
-    let currentSaleCart = [];
-    let currentProductPhoto = '';
-    let chartInstances = {};
-
-    function loadState() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.products) && parsed.products.length > 0) {
-            return parsed;
-          }
-        }
-      } catch (e) {}
-      const def = getDefaultState();
-      saveState(def);
-      return def;
-    }
-
-    function saveState(nextState = state) {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextState));
-      } catch (e) {}
-    }
-
-    // ==================== FORMATTERS & HELPERS ====================
-    function formatBRL(val) {
-      return Number(val || 0).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
-    }
-
-    function formatDateBR(iso) {
-      if (!iso) return '';
-      const [y, m, d] = iso.split('-');
-      return `${d}/${m}/${y}`;
-    }
-
-    function maskPhoneInput(input) {
-      let v = input.value.replace(/\D/g, '').slice(0, 11);
-      if (v.length > 6) {
-        input.value = `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`;
-      } else if (v.length > 2) {
-        input.value = `(${v.slice(0, 2)}) ${v.slice(2)}`;
-      } else if (v.length > 0) {
-        input.value = `(${v}`;
-      }
-    }
-
-    function platingBadgeHTML(plating) {
-      if (!plating) return '';
-      if (plating === 'Ouro 18k') {
-        return `<span class="px-2 py-0.5 rounded-md bg-amber-100/90 text-[#523f31] border border-[#b79f7b] text-[10px] font-bold">✦ Ouro 18k</span>`;
-      }
-      if (plating === 'Prata 925') {
-        return `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-300 text-[10px] font-bold">✧ Prata 925</span>`;
-      }
-      if (plating === 'Ródio Branco') {
-        return `<span class="px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-800 border border-zinc-300 text-[10px] font-bold">◈ Ródio Branco</span>`;
-      }
-      return `<span class="px-2 py-0.5 rounded-md bg-[#f5f2ed] text-[#856f56] border border-[#c6bdae] text-[10px] font-bold">${plating}</span>`;
-    }
-
-    function showToast(msg, type = 'success') {
-      const box = document.getElementById('toast-container');
-      const el = document.createElement('div');
-      const bg = type === 'error' ? 'bg-[#b91c1c] text-white' : 'bg-[#523f31] text-white border border-[#b79f7b]';
-      el.className = `${bg} px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 animate-fade`;
-      el.innerHTML = `<span>${type === 'error' ? '✕' : '✓'}</span><span>${msg}</span>`;
-      box.appendChild(el);
-      setTimeout(() => el.remove(), 2800);
-    }
-
-    function renderThumb(prodOrSku, sizeClass = 'w-12 h-12 rounded-xl') {
-      const prod = typeof prodOrSku === 'string'
-        ? state.products.find(p => p.sku === prodOrSku)
-        : prodOrSku;
-      if (prod && prod.photo) {
-        return `<img src="${prod.photo}" alt="${prod.sku}" class="${sizeClass} object-cover border border-[#c6bdae] bg-[#f5f2ed] shrink-0" />`;
-      }
-      const label = prod ? prod.sku : (prodOrSku || 'AV');
-      return `<div class="${sizeClass} bg-[#e6dfd5] border border-[#c6bdae] flex items-center justify-center text-[10px] font-extrabold text-[#523f31] shrink-0">${label}</div>`;
-    }
-
-    // ==================== NAVIGATION ====================
-    function switchTab(tab) {
-      activeTab = tab;
-      ['inicio', 'estoque', 'gastos', 'excel'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== tab);
-        const btn = document.getElementById(`nav-${t}`);
-        if (t === tab) {
-          btn.classList.remove('text-[#856f56]');
-          btn.classList.add('text-[#523f31]');
-          btn.querySelector('span').classList.add('font-extrabold');
-        } else {
-          btn.classList.remove('text-[#523f31]');
-          btn.classList.add('text-[#856f56]');
-          btn.querySelector('span').classList.remove('font-extrabold');
-        }
-      });
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      renderAll();
-    }
-
-    function openSheet(id) {
-      document.getElementById(id).classList.remove('hidden');
-    }
-
-    function closeSheet(id) {
-      document.getElementById(id).classList.add('hidden');
-    }
-
+// ... existing code ... -->
     // ==================== PERIOD FILTER ====================
     function populatePeriodFilter() {
       const sel = document.getElementById('period-filter');
-      const current = sel.value;
-      const months = new Set();
+      const current = sel.value || '2026-12';
+      const months = new Set([
+        '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06',
+        '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'
+      ]);
       state.sales.forEach(s => s.date && months.add(s.date.slice(0, 7)));
       state.expenses.forEach(e => e.date && months.add(e.date.slice(0, 7)));
 
       const sorted = Array.from(months).sort().reverse();
       const names = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
-      sel.innerHTML = `<option value="ALL">Todo Período (2026)</option>` + sorted.map(ym => {
+      sel.innerHTML = sorted.map(ym => {
         const [y, m] = ym.split('-');
         return `<option value="${ym}">${names[Number(m) - 1]}/${y}</option>`;
-      }).join('');
+      }).join('') + `<option value="ALL">Ano 2026 (Todos)</option>`;
 
-      if (!hasInitializedDefaultPeriod) {
-        hasInitializedDefaultPeriod = true;
-        if (sorted.includes('2026-11')) {
-          sel.value = '2026-11';
-        } else if (sorted.length > 0) {
-          sel.value = sorted[0];
-        }
-      } else if (current === 'ALL' || sorted.includes(current)) {
+      if (current === 'ALL' || sorted.includes(current)) {
         sel.value = current;
+      } else {
+        sel.value = '2026-12';
       }
     }
 
@@ -1364,913 +1211,25 @@
     }
 
     // ==================== DASHBOARD & ÚLTIMAS VENDAS RENDER ====================
-    function renderDashboard() {
-      const sales = filterByPeriod(state.sales);
-      const expenses = filterByPeriod(state.expenses);
-
-      const totalSales = sales.reduce((acc, s) => acc + Number(s.total || 0), 0);
-      const totalCostSold = sales.reduce((acc, s) => acc + Number(s.costTotal || 0), 0);
-      const grossProfit = totalSales - totalCostSold;
-      const avgMargin = totalSales > 0 ? Math.round((grossProfit / totalSales) * 100) : 0;
-
-      const totalPiecesSold = sales.reduce((acc, s) => acc + s.items.reduce((a, i) => a + Number(i.qty || 0), 0), 0);
-      const ticketAvg = sales.length > 0 ? totalSales / sales.length : 0;
-
-      const piecePurchases = expenses.filter(e => e.type === 'PECAS');
-      const investPieces = piecePurchases.reduce((acc, e) => acc + Number(e.amount || 0), 0);
-      const investPiecesQty = piecePurchases.reduce((acc, e) => acc + Number(e.pieceQty || 0), 0);
-      const opExpenses = expenses.filter(e => e.type === 'OPERACIONAL').reduce((acc, e) => acc + Number(e.amount || 0), 0);
-
-      const totalOut = investPieces + opExpenses;
-      const netCash = totalSales - totalOut;
-
-      // Hero Balance
-      const heroEl = document.getElementById('kpi-net-cash');
-      const badgeEl = document.getElementById('badge-cash-status');
-      heroEl.textContent = `${netCash < 0 ? '- ' : ''}${formatBRL(Math.abs(netCash))}`;
-      if (netCash >= 0) {
-        heroEl.className = 'text-3xl font-extrabold tabular-nums tracking-tight text-emerald-300';
-        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30';
-        badgeEl.textContent = '↑ Caixa Positivo';
-      } else {
-        heroEl.className = 'text-3xl font-extrabold tabular-nums tracking-tight text-red-300';
-        badgeEl.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-red-500/20 text-red-300 border border-red-400/30';
-        badgeEl.textContent = '↓ Caixa Negativo';
-      }
-
-      document.getElementById('kpi-gross-profit').textContent = `↑ ${formatBRL(grossProfit)}`;
-      document.getElementById('kpi-avg-margin').textContent = `${avgMargin}%`;
-
-      document.getElementById('kpi-total-sales').textContent = `↑ ${formatBRL(totalSales)}`;
-      document.getElementById('kpi-sales-count').textContent = `${sales.length} venda(s) confirmada(s)`;
-
-      document.getElementById('kpi-ticket-avg').textContent = formatBRL(ticketAvg);
-      document.getElementById('kpi-pieces-sold').textContent = `${totalPiecesSold} peça(s) vendida(s)`;
-
-      document.getElementById('kpi-invest-pieces').textContent = `↓ ${formatBRL(investPieces)}`;
-      document.getElementById('kpi-invest-pieces-qty').textContent = `${investPiecesQty} peça(s) adquirida(s)`;
-      document.getElementById('kpi-op-expenses').textContent = `↓ ${formatBRL(opExpenses)}`;
-
-      // Termômetro Entradas vs Saídas
-      document.getElementById('bar-in-text').textContent = formatBRL(totalSales);
-      document.getElementById('bar-out-text').textContent = formatBRL(totalOut);
-      const maxVal = Math.max(totalSales, totalOut, 1);
-      document.getElementById('bar-in-fill').style.width = `${Math.round((totalSales / maxVal) * 100)}%`;
-      document.getElementById('bar-out-fill').style.width = `${Math.round((totalOut / maxVal) * 100)}%`;
-
-      const ratioLabel = document.getElementById('ratio-label');
-      if (totalSales >= totalOut) {
-        ratioLabel.className = 'text-[11px] font-bold text-[#15803d] tabular-nums';
-        ratioLabel.textContent = 'Entrada (Vendas) supera saídas';
-      } else {
-        ratioLabel.className = 'text-[11px] font-bold text-[#b91c1c] tabular-nums';
-        ratioLabel.textContent = 'Saídas acima da Entrada (Vendas)';
-      }
-
-      // Meta Mensal
-      const goal = Number(state.goal || 2500);
-      const pct = Math.min(100, Math.round((totalSales / goal) * 100));
-      const rem = Math.max(0, goal - totalSales);
-      document.getElementById('goal-subtitle').textContent = `${formatBRL(totalSales)} de ${formatBRL(goal)}`;
-      document.getElementById('goal-progress-bar').style.width = `${pct}%`;
-      document.getElementById('goal-percent').textContent = `${pct}% atingido`;
-      document.getElementById('goal-remaining').textContent = rem > 0 ? `Faltam ${formatBRL(rem)}` : 'Meta atingida!';
-
-      // Estoque Baixo
-      const lowItems = state.products.filter(p => Number(p.qty) <= 2);
-      const lowBox = document.getElementById('low-stock-box');
-      const lowList = document.getElementById('low-stock-list');
-      const navBadge = document.getElementById('nav-stock-badge');
-
-      if (lowItems.length > 0) {
-        lowBox.classList.remove('hidden');
-        navBadge.classList.remove('hidden');
-        navBadge.textContent = lowItems.length;
-        lowList.innerHTML = lowItems.map(p => `
-          <div onclick="openProductSheet('${p.id}')" class="shrink-0 bg-white rounded-xl p-2 border border-red-200 flex items-center gap-2 cursor-pointer active:scale-95">
-            ${renderThumb(p, 'w-10 h-10 rounded-lg')}
-            <div>
-              <span class="text-[10px] font-extrabold text-[#523f31] block">${p.sku}</span>
-              <span class="text-[11px] font-bold text-[#b91c1c]">${p.qty} unid.</span>
-            </div>
-          </div>
-        `).join('');
-      } else {
-        lowBox.classList.add('hidden');
-        navBadge.classList.add('hidden');
-      }
-
-      // Últimas Vendas (Interativas: clique no nome da cliente ou card abre detalhes)
-      const query = (document.getElementById('sales-history-search')?.value || '').toLowerCase().trim();
-      const filteredSales = sales.filter(s => {
-        if (!query) return true;
-        const matchClient = s.client.toLowerCase().includes(query);
-        const matchItems = s.items.some(i => i.sku.toLowerCase().includes(query) || i.name.toLowerCase().includes(query));
-        return matchClient || matchItems;
-      });
-
-      const recentEl = document.getElementById('recent-sales-list');
-      if (filteredSales.length === 0) {
-        recentEl.innerHTML = `<p class="text-xs text-[#856f56] text-center py-4">Nenhuma venda encontrada neste filtro.</p>`;
-      } else {
-        recentEl.innerHTML = filteredSales.map(s => {
-          const profit = Number(s.total) - Number(s.costTotal || 0);
-          const firstItem = s.items[0];
-          return `
-            <div onclick="openSaleDetailModal('${s.id}')" class="p-3 rounded-2xl bg-[#f5f2ed] hover:bg-[#ede7dd] border border-[#c6bdae]/70 flex items-center justify-between gap-2.5 cursor-pointer active:scale-[0.99] transition">
-              <div class="flex items-center gap-2.5 min-w-0">
-                ${renderThumb(firstItem ? firstItem.sku : '', 'w-11 h-11 rounded-xl')}
-                <div class="min-w-0">
-                  <div class="flex items-center gap-1.5">
-                    <button type="button" onclick="event.stopPropagation(); openSaleDetailModal('${s.id}')" class="text-xs font-extrabold text-[#523f31] underline decoration-[#b79f7b] decoration-2 underline-offset-2 truncate text-left">
-                      ${s.client}
-                    </button>
-                    <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-[#15803d] text-[9px] font-bold shrink-0">
-                      ${s.payment}
-                    </span>
-                  </div>
-                  <p class="text-[11px] text-[#856f56] truncate mt-0.5">${formatDateBR(s.date)} • ${s.items.map(i => `${i.qty}x ${i.sku}`).join(', ')}</p>
-                  ${s.phone ? `<p class="text-[10px] text-[#856f56]/90 truncate">${s.phone}</p>` : ''}
-                </div>
-              </div>
-              <div class="text-right shrink-0 flex items-center gap-1.5">
-                <div>
-                  <p class="text-xs font-extrabold text-[#15803d] tabular-nums">↑ ${formatBRL(s.total)}</p>
-                  <p class="text-[10px] font-bold text-[#15803d]/80 tabular-nums">+${formatBRL(profit)}</p>
-                </div>
-                <svg class="w-4 h-4 text-[#856f56]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
-              </div>
-            </div>
-          `;
-        }).join('');
-      }
-    }
-
-    // ==================== MODAL DE DETALHES DA VENDA ====================
-    function openSaleDetailModal(saleId) {
-      const s = state.sales.find(item => item.id === saleId);
-      if (!s) return;
-
-      const profit = Number(s.total) - Number(s.costTotal || 0);
-      const cleanPhone = (s.phone || '').replace(/\D/g, '');
-      const waLink = cleanPhone
-        ? `https://wa.me/55${cleanPhone}?text=${encodeURIComponent(`Olá ${s.client}! Aqui é da avina semijoias ✨ Passando para agradecer pelo seu pedido ${s.orderCode || ''}!`)}`
-        : '';
-
-      document.getElementById('detail-sale-id').textContent = `${s.orderCode || 'PEDIDO'} • ${formatDateBR(s.date)}`;
-      document.getElementById('detail-sale-client').textContent = s.client;
-
-      document.getElementById('detail-sale-body').innerHTML = `
-        <!-- Dados de Contato e Endereço -->
-        <div class="bg-white rounded-2xl p-3.5 border border-[#c6bdae] space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <div>
-              <span class="text-[10px] font-bold uppercase tracking-wider text-[#856f56] block">WhatsApp / Telefone</span>
-              <span class="text-xs font-extrabold text-[#523f31] tabular-nums">${s.phone || 'Não informado'}</span>
-            </div>
-            ${waLink ? `
-              <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-[#15803d] text-white text-[11px] font-bold flex items-center gap-1.5 shadow-xs active:scale-95">
-                <span>Chamar no WhatsApp</span>
-              </a>
-            ` : ''}
-          </div>
-
-          <div class="pt-2 border-t border-[#f5f2ed]">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-[#856f56] block">Endereço de Entrega</span>
-            <p class="text-xs font-semibold text-[#523f31] mt-0.5">${s.address || 'Retirada / Não informado'}</p>
-          </div>
-
-          <div class="pt-2 border-t border-[#f5f2ed] flex items-center justify-between">
-            <span class="text-[10px] font-bold uppercase tracking-wider text-[#856f56]">Forma de Pagamento</span>
-            <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-[#15803d] text-xs font-extrabold">${s.payment}</span>
-          </div>
-        </div>
-
-        <!-- Lista Detalhada de Peças Vendidas -->
-        <div class="bg-white rounded-2xl p-3.5 border border-[#c6bdae] space-y-2.5">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-[#856f56] block">Peças Adquiridas (${s.items.length})</span>
-          <div class="space-y-2">
-            ${s.items.map(i => `
-              <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-[#f5f2ed]">
-                <div class="flex items-center gap-2.5 min-w-0">
-                  ${renderThumb(i.sku, 'w-11 h-11 rounded-xl')}
-                  <div class="min-w-0">
-                    <div class="flex items-center gap-1.5">
-                      <span class="px-1.5 py-0.5 rounded bg-[#523f31] text-[#b79f7b] text-[10px] font-extrabold">${i.sku}</span>
-                      ${platingBadgeHTML(i.plating)}
-                    </div>
-                    <p class="text-xs font-bold text-[#523f31] truncate mt-0.5">${i.name}</p>
-                    <p class="text-[11px] text-[#856f56] tabular-nums">${i.qty}x ${formatBRL(i.price)}</p>
-                  </div>
-                </div>
-                <span class="text-xs font-extrabold text-[#523f31] tabular-nums shrink-0">${formatBRL(i.qty * i.price)}</span>
-              </div>
-            `).join('')}
-          </div>
-        </div>
-
-        <!-- Totais e Lucro -->
-        <div class="bg-emerald-50 rounded-2xl p-3.5 border border-emerald-200 space-y-1.5">
-          <div class="flex justify-between text-xs text-emerald-900">
-            <span>Subtotal das Peças:</span>
-            <span class="font-bold tabular-nums">${formatBRL(s.subtotal || s.total)}</span>
-          </div>
-          ${Number(s.discount || 0) > 0 ? `
-            <div class="flex justify-between text-xs text-[#b91c1c]">
-              <span>Desconto Concedido:</span>
-              <span class="font-bold tabular-nums">- ${formatBRL(s.discount)}</span>
-            </div>
-          ` : ''}
-          <div class="pt-1.5 border-t border-emerald-200 flex items-center justify-between">
-            <div>
-              <span class="text-[10px] font-bold uppercase text-emerald-900 block">Total Pago</span>
-              <span class="text-lg font-extrabold text-[#15803d] tabular-nums">${formatBRL(s.total)}</span>
-            </div>
-            <div class="text-right">
-              <span class="text-[10px] font-bold uppercase text-emerald-900 block">Lucro Líquido</span>
-              <span class="text-sm font-extrabold text-[#15803d] tabular-nums">↑ ${formatBRL(profit)}</span>
-            </div>
-          </div>
-        </div>
-
-        <!-- Estornar / Excluir Venda -->
-        <button type="button" onclick="deleteSaleAndRestoreStock('${s.id}')" class="w-full py-2.5 rounded-2xl bg-red-50 border border-red-200 text-[#b91c1c] text-xs font-bold active:scale-98">
-          Estornar Venda e Devolver Peças ao Estoque
-        </button>
-      `;
-
-      openSheet('modal-sale-detail');
-    }
-
-    function deleteSaleAndRestoreStock(saleId) {
-      const idx = state.sales.findIndex(s => s.id === saleId);
-      if (idx === -1) return;
-      const sale = state.sales[idx];
-      sale.items.forEach(item => {
-        const prod = state.products.find(p => p.id === item.productId || p.sku === item.sku);
-        if (prod) prod.qty = Number(prod.qty) + Number(item.qty);
-      });
-      state.sales.splice(idx, 1);
-      saveState();
-      closeSheet('modal-sale-detail');
-      renderAll();
-      showToast('Venda estornada e peças devolvidas ao estoque!');
-    }
-
-    function openGoalSheet() {
-      document.getElementById('goal-input').value = state.goal || 2500;
-      openSheet('sheet-goal');
-    }
-
-    function saveGoal() {
-      const val = parseFloat(document.getElementById('goal-input').value);
-      if (val && val >= 100) {
-        state.goal = val;
-        saveState();
-        closeSheet('sheet-goal');
-        renderAll();
-        showToast('Meta mensal atualizada!');
-      }
-    }
-
-    // ==================== ESTOQUE RENDER (SEM BOTÕES +/-) ====================
-    function renderStock() {
-      const categories = ['ALL', 'Brinco', 'Colar', 'Choker', 'Anel', 'Pulseira', 'Conjunto'];
-      document.getElementById('stock-category-pills').innerHTML = categories.map(cat => {
-        const active = stockCategoryFilter === cat;
-        return `
-          <button onclick="setStockCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${
-            active ? 'bg-[#523f31] text-white shadow-xs' : 'bg-white text-[#856f56] border border-[#c6bdae]'
-          }">${cat === 'ALL' ? 'Todos' : cat}</button>
-        `;
-      }).join('');
-
-      const platings = ['ALL', 'Ouro 18k', 'Prata 925', 'Ródio Branco'];
-      document.getElementById('stock-plating-pills').innerHTML = platings.map(pl => {
-        const active = stockPlatingFilter === pl;
-        return `
-          <button onclick="setStockPlating('${pl}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold shrink-0 transition ${
-            active ? 'bg-[#856f56] text-white' : 'bg-white text-[#523f31] border border-[#c6bdae]'
-          }">${pl === 'ALL' ? 'Todos' : pl}</button>
-        `;
-      }).join('');
-
-      const q = (document.getElementById('stock-search').value || '').toLowerCase().trim();
-      const filtered = state.products.filter(p => {
-        const matchCat = stockCategoryFilter === 'ALL' || p.category === stockCategoryFilter;
-        const matchPlat = stockPlatingFilter === 'ALL' || p.plating === stockPlatingFilter;
-        const matchText = !q ||
-          p.sku.toLowerCase().includes(q) ||
-          p.name.toLowerCase().includes(q) ||
-          (p.plating || '').toLowerCase().includes(q);
-        return matchCat && matchPlat && matchText;
-      });
-
-      const totalUnits = filtered.reduce((acc, p) => acc + Number(p.qty || 0), 0);
-      document.getElementById('stock-summary-subtitle').textContent = `${filtered.length} modelo(s) • ${totalUnits} peça(s) em estoque`;
-
-      const listEl = document.getElementById('stock-list');
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-[#856f56] border border-[#c6bdae]">Nenhuma peça encontrada neste filtro.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(p => {
-        const profitUnit = Number(p.price) - Number(p.cost);
-        const marginPct = Number(p.price) > 0 ? Math.round((profitUnit / Number(p.price)) * 100) : 0;
-        const isLow = Number(p.qty) <= 2;
-
-        return `
-          <div class="bg-white rounded-2xl p-3.5 border ${isLow ? 'border-red-300' : 'border-[#c6bdae]/80'} shadow-xs space-y-3">
-            <div class="flex items-start gap-3">
-              <!-- Foto Clicável com Zoom -->
-              <div onclick="openPhotoZoom('${p.id}')" class="relative cursor-pointer shrink-0">
-                ${renderThumb(p, 'w-16 h-16 rounded-2xl')}
-                <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-[#523f31]/85 text-white text-[9px] font-bold">Zoom</span>
-              </div>
-
-              <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-1 flex-wrap">
-                  <div class="flex items-center gap-1.5 flex-wrap">
-                    <span class="px-2 py-0.5 rounded-lg bg-[#523f31] text-[#b79f7b] text-[11px] font-extrabold">${p.sku}</span>
-                    ${platingBadgeHTML(p.plating)}
-                  </div>
-                  <button onclick="openProductSheet('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#f5f2ed] border border-[#c6bdae] text-[11px] font-bold text-[#523f31] active:scale-95">
-                    Editar
-                  </button>
-                </div>
-
-                <h4 class="text-sm font-bold text-[#523f31] mt-1 leading-snug">${p.name}</h4>
-                <p class="text-[11px] text-[#856f56] mt-0.5">${p.category} • Forn: ${p.supplier || 'Não informado'}</p>
-              </div>
-            </div>
-
-            <!-- Rodapé Financeiro e Quantidade Somente Leitura (Sem +/- para evitar cliques acidentais) -->
-            <div class="pt-2.5 border-t border-[#f5f2ed] flex items-center justify-between gap-2">
-              <div class="flex items-center gap-3 text-xs tabular-nums">
-                <div>
-                  <span class="text-[10px] text-[#856f56] block">Custo</span>
-                  <span class="font-bold text-[#b91c1c]">${formatBRL(p.cost)}</span>
-                </div>
-                <div>
-                  <span class="text-[10px] text-[#856f56] block">Venda</span>
-                  <span class="font-extrabold text-[#523f31]">${formatBRL(p.price)}</span>
-                </div>
-                <div>
-                  <span class="text-[10px] text-[#856f56] block">Lucro (${marginPct}%)</span>
-                  <span class="font-extrabold text-[#15803d]">+${formatBRL(profitUnit)}</span>
-                </div>
-              </div>
-
-              <!-- Indicador Protegido de Saldo em Estoque -->
-              <div class="px-3 py-1.5 rounded-xl border ${isLow ? 'bg-red-50 border-red-200 text-[#b91c1c]' : 'bg-[#f5f2ed] border-[#c6bdae] text-[#523f31]'} text-right shrink-0">
-                <span class="text-[9px] font-bold uppercase block opacity-80">Disponível</span>
-                <span class="text-xs font-extrabold tabular-nums">${p.qty} unid.</span>
-              </div>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    function setStockCategory(cat) {
-      stockCategoryFilter = cat;
-      renderStock();
-    }
-
-    function setStockPlating(pl) {
-      stockPlatingFilter = pl;
-      renderStock();
-    }
-
-    function openPhotoZoom(prodId) {
-      const p = state.products.find(item => item.id === prodId);
-      if (!p) return;
-      document.getElementById('zoom-photo-img').src = p.photo || createStudioJewelryPhoto('hoops', p.sku, p.plating);
-      document.getElementById('zoom-photo-sku').textContent = p.sku;
-      document.getElementById('zoom-photo-plating').textContent = p.plating || 'Ouro 18k';
-      document.getElementById('zoom-photo-name').textContent = p.name;
-      document.getElementById('zoom-photo-price').textContent = formatBRL(p.price);
-      openSheet('modal-photo-zoom');
-    }
-
-    // ==================== CADASTRO / EDIÇÃO DE PEÇA ====================
-    const SKU_PREFIX_MAP = {
-      'Brinco': 'BR-',
-      'Colar': 'CR-',
-      'Choker': 'CK-',
-      'Anel': 'AN-',
-      'Pulseira': 'PL-',
-      'Conjunto': 'CJ-'
-    };
-
-    function autoGenerateSKU() {
-      if (document.getElementById('prod-id').value) return;
-      const cat = document.getElementById('prod-category').value;
-      const prefix = SKU_PREFIX_MAP[cat] || 'AV-';
-      const existingNums = state.products
-        .filter(p => p.sku.toUpperCase().startsWith(prefix))
-        .map(p => parseInt(p.sku.replace(/\D/g, ''), 10))
-        .filter(n => !isNaN(n));
-      const nextNum = existingNums.length > 0 ? Math.max(...existingNums) + 1 : 1;
-      document.getElementById('prod-sku').value = `${prefix}${String(nextNum).padStart(2, '0')}`;
-    }
-
-    function openProductSheet(prodId = null) {
-      document.getElementById('prod-id').value = '';
-      document.getElementById('prod-name').value = '';
-      document.getElementById('prod-qty').value = 5;
-      document.getElementById('prod-cost').value = '';
-      document.getElementById('prod-price').value = '';
-      document.getElementById('prod-supplier').value = '';
-      document.getElementById('prod-plating').value = 'Ouro 18k';
-      document.getElementById('prod-photo-file').value = '';
-      currentProductPhoto = '';
-
-      if (prodId) {
-        const p = state.products.find(item => item.id === prodId);
-        if (p) {
-          document.getElementById('product-sheet-title').textContent = `Editar Peça • ${p.sku}`;
-          document.getElementById('prod-id').value = p.id;
-          document.getElementById('prod-category').value = p.category;
-          document.getElementById('prod-sku').value = p.sku;
-          document.getElementById('prod-plating').value = p.plating || 'Ouro 18k';
-          document.getElementById('prod-name').value = p.name;
-          document.getElementById('prod-qty').value = p.qty;
-          document.getElementById('prod-cost').value = p.cost;
-          document.getElementById('prod-price').value = p.price;
-          document.getElementById('prod-supplier').value = p.supplier || '';
-          currentProductPhoto = p.photo || '';
-        }
-      } else {
-        document.getElementById('product-sheet-title').textContent = 'Cadastrar Nova Peça';
-        document.getElementById('prod-category').value = 'Brinco';
-        autoGenerateSKU();
-      }
-
-      renderProductPhotoPreview();
-      updateProdMarginPreview();
-      openSheet('sheet-product');
-    }
-
-    function handleProductPhotoUpload(event) {
-      const file = event.target.files[0];
-      if (!file) return;
-
-      const reader = new FileReader();
-      reader.onload = function (e) {
-        const img = new Image();
-        img.onload = function () {
-          const maxDim = 420;
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w > h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
-          }
-          const canvas = document.createElement('canvas');
-          canvas.width = w;
-          canvas.height = h;
-          canvas.getContext('2d').drawImage(img, 0, 0, w, h);
-          currentProductPhoto = canvas.toDataURL('image/jpeg', 0.78);
-          renderProductPhotoPreview();
-          showToast('Foto da peça carregada!');
-        };
-        img.src = e.target.result;
-      };
-      reader.readAsDataURL(file);
-    }
-
-    function renderProductPhotoPreview() {
-      const box = document.getElementById('prod-photo-preview');
-      if (currentProductPhoto) {
-        box.innerHTML = `<img src="${currentProductPhoto}" alt="Foto" class="w-full h-full object-cover" />`;
-      } else {
-        box.innerHTML = `
-          <svg class="w-6 h-6 text-[#856f56]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
-          <span class="text-[9px] font-bold text-[#856f56] mt-1">Foto</span>
-        `;
-      }
-    }
-
-    function updateProdMarginPreview() {
-      const cost = parseFloat(document.getElementById('prod-cost').value) || 0;
-      const price = parseFloat(document.getElementById('prod-price').value) || 0;
-      const profit = price - cost;
-      const pct = price > 0 ? Math.round((profit / price) * 100) : 0;
-      document.getElementById('prod-margin-preview').textContent = `↑ ${formatBRL(profit)} (${pct}%)`;
-    }
-
-    function submitProduct(e) {
-      e.preventDefault();
-      const id = document.getElementById('prod-id').value;
-      const category = document.getElementById('prod-category').value;
-      const sku = document.getElementById('prod-sku').value.trim().toUpperCase();
-      const plating = document.getElementById('prod-plating').value;
-      const name = document.getElementById('prod-name').value.trim();
-      const qty = parseInt(document.getElementById('prod-qty').value, 10) || 0;
-      const cost = parseFloat(document.getElementById('prod-cost').value) || 0;
-      const price = parseFloat(document.getElementById('prod-price').value) || 0;
-      const supplier = document.getElementById('prod-supplier').value.trim();
-
-      const photoToSave = currentProductPhoto || createStudioJewelryPhoto(
-        category === 'Colar' ? 'necklace' : category === 'Choker' ? 'choker' : category === 'Anel' ? 'ring' : category === 'Pulseira' ? 'bracelet' : category === 'Conjunto' ? 'set' : 'hoops',
-        sku,
-        plating
-      );
-
-      if (id) {
-        const idx = state.products.findIndex(p => p.id === id);
-        if (idx !== -1) {
-          state.products[idx] = { id, category, sku, plating, name, qty, cost, price, supplier, photo: photoToSave };
-        }
-        showToast(`${sku} atualizado com sucesso!`);
-      } else {
-        state.products.unshift({
-          id: 'p_' + Date.now(),
-          category,
-          sku,
-          plating,
-          name,
-          qty,
-          cost,
-          price,
-          supplier,
-          photo: photoToSave
-        });
-        showToast(`${sku} cadastrado no estoque!`);
-      }
-
-      saveState();
-      closeSheet('sheet-product');
-      renderAll();
-    }
-
-    // ==================== PDV APRIMORADO / NOVA VENDA ====================
-    function openSaleSheet() {
-      currentSaleCart = [];
-      document.getElementById('sale-client').value = '';
-      document.getElementById('sale-phone').value = '';
-      document.getElementById('sale-address').value = '';
-      document.getElementById('sale-date').value = new Date().toISOString().split('T')[0];
-      document.getElementById('sale-payment').value = 'Pix';
-      document.getElementById('sale-discount').value = 0;
-      document.getElementById('sale-quick-search').value = '';
-
-      renderSaleCatalogPicker();
-      renderSaleCart();
-      openSheet('sheet-sale');
-    }
-
-    function renderSaleCatalogPicker() {
-      const q = (document.getElementById('sale-quick-search').value || '').toLowerCase().trim();
-      const available = state.products.filter(p => Number(p.qty) > 0 && (
-        !q || p.sku.toLowerCase().includes(q) || p.name.toLowerCase().includes(q) || (p.plating || '').toLowerCase().includes(q)
-      ));
-
-      document.getElementById('sale-catalog-count').textContent = `${available.length} disponível(is)`;
-      const pickerEl = document.getElementById('sale-visual-picker');
-
-      if (available.length === 0) {
-        pickerEl.innerHTML = `<p class="text-xs text-[#856f56] py-2">Nenhuma peça disponível encontrada.</p>`;
-        return;
-      }
-
-      pickerEl.innerHTML = available.map(p => `
-        <button type="button" onclick="addProductToCartById('${p.id}')" class="shrink-0 w-36 bg-[#f5f2ed] hover:bg-[#ebe4d8] border border-[#c6bdae] rounded-2xl p-2 text-left transition active:scale-95">
-          <div class="flex items-center gap-2">
-            ${renderThumb(p, 'w-11 h-11 rounded-xl')}
-            <div class="min-w-0">
-              <span class="px-1.5 py-0.5 rounded bg-[#523f31] text-[#b79f7b] text-[10px] font-extrabold">${p.sku}</span>
-              <span class="block text-[10px] font-bold text-[#856f56] mt-0.5">${p.qty} un.</span>
-            </div>
-          </div>
-          <p class="text-[11px] font-bold text-[#523f31] truncate mt-1.5">${p.name}</p>
-          <div class="flex items-center justify-between mt-1">
-            <span class="text-xs font-extrabold text-[#15803d] tabular-nums">${formatBRL(p.price)}</span>
-            <span class="w-5 h-5 rounded-full bg-[#523f31] text-white text-xs font-bold flex items-center justify-center">+</span>
-          </div>
-        </button>
-      `).join('');
-    }
-
-    function addProductToCartById(prodId) {
-      const p = state.products.find(item => item.id === prodId);
-      if (!p) return;
-
-      const existing = currentSaleCart.find(i => i.productId === prodId);
-      const alreadyQty = existing ? existing.qty : 0;
-      if (alreadyQty + 1 > Number(p.qty)) {
-        showToast(`Limite do estoque atingido (${p.qty} un.)`, 'error');
-        return;
-      }
-
-      if (existing) {
-        existing.qty += 1;
-      } else {
-        currentSaleCart.push({
-          productId: p.id,
-          sku: p.sku,
-          name: p.name,
-          category: p.category,
-          plating: p.plating || 'Ouro 18k',
-          qty: 1,
-          price: Number(p.price),
-          cost: Number(p.cost)
-        });
-      }
-      renderSaleCart();
-    }
-
-    function updateCartItemQty(idx, delta) {
-      const item = currentSaleCart[idx];
-      if (!item) return;
-      const p = state.products.find(prod => prod.id === item.productId);
-      const maxStock = p ? Number(p.qty) : 99;
-
-      const nextQty = item.qty + delta;
-      if (nextQty <= 0) {
-        currentSaleCart.splice(idx, 1);
-      } else if (nextQty > maxStock) {
-        showToast(`Estoque máximo: ${maxStock} un.`, 'error');
-        return;
-      } else {
-        item.qty = nextQty;
-      }
-      renderSaleCart();
-    }
-
-    function renderSaleCart() {
-      const listEl = document.getElementById('sale-cart-list');
-      if (currentSaleCart.length === 0) {
-        listEl.innerHTML = `<p class="text-[11px] text-[#856f56] text-center py-2.5 bg-[#f5f2ed] rounded-xl">Toque nas peças acima para adicionar ao pedido.</p>`;
-      } else {
-        listEl.innerHTML = currentSaleCart.map((item, i) => `
-          <div class="flex items-center justify-between gap-2 bg-[#f5f2ed] px-2.5 py-2 rounded-xl border border-[#c6bdae]/70">
-            <div class="flex items-center gap-2 min-w-0">
-              ${renderThumb(item.sku, 'w-9 h-9 rounded-lg')}
-              <div class="min-w-0">
-                <p class="text-xs font-bold text-[#523f31] truncate">${item.sku} • ${item.name}</p>
-                <p class="text-[11px] font-extrabold text-[#15803d] tabular-nums">${formatBRL(item.qty * item.price)}</p>
-              </div>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button type="button" onclick="updateCartItemQty(${i}, -1)" class="w-6 h-6 rounded-lg bg-white border border-[#c6bdae] text-[#523f31] font-extrabold text-xs">−</button>
-              <span class="w-5 text-center text-xs font-extrabold tabular-nums">${item.qty}</span>
-              <button type="button" onclick="updateCartItemQty(${i}, 1)" class="w-6 h-6 rounded-lg bg-[#523f31] text-white font-extrabold text-xs">+</button>
-            </div>
-          </div>
-        `).join('');
-      }
-      renderSaleTotals();
-    }
-
-    function renderSaleTotals() {
-      const subtotal = currentSaleCart.reduce((acc, i) => acc + (i.qty * i.price), 0);
-      const costTotal = currentSaleCart.reduce((acc, i) => acc + (i.qty * i.cost), 0);
-      const discount = Math.min(subtotal, Math.max(0, parseFloat(document.getElementById('sale-discount').value) || 0));
-      const total = Math.max(0, subtotal - discount);
-      const profit = total - costTotal;
-
-      document.getElementById('sale-subtotal-display').textContent = formatBRL(subtotal);
-      document.getElementById('sale-discount-display').textContent = `- ${formatBRL(discount)}`;
-      document.getElementById('sale-total-display').textContent = formatBRL(total);
-      document.getElementById('sale-profit-display').textContent = `↑ ${formatBRL(profit)}`;
-    }
-
-    function submitSale(e) {
-      e.preventDefault();
-      if (currentSaleCart.length === 0) {
-        showToast('Selecione pelo menos 1 peça para vender.', 'error');
-        return;
-      }
-
-      const client = document.getElementById('sale-client').value.trim();
-      const phone = document.getElementById('sale-phone').value.trim();
-      const address = document.getElementById('sale-address').value.trim();
-      const date = document.getElementById('sale-date').value;
-      const payment = document.getElementById('sale-payment').value;
-
-      const subtotal = currentSaleCart.reduce((acc, i) => acc + (i.qty * i.price), 0);
-      const costTotal = currentSaleCart.reduce((acc, i) => acc + (i.qty * i.cost), 0);
-      const discount = Math.min(subtotal, Math.max(0, parseFloat(document.getElementById('sale-discount').value) || 0));
-      const total = Math.max(0, subtotal - discount);
-
-      // Baixa automática no estoque
-      currentSaleCart.forEach(item => {
-        const prod = state.products.find(p => p.id === item.productId);
-        if (prod) {
-          prod.qty = Math.max(0, Number(prod.qty) - item.qty);
-        }
-      });
-
-      const nextOrderNum = 1001 + state.sales.length;
-      state.sales.unshift({
-        id: 's_' + Date.now(),
-        orderCode: `AV-${nextOrderNum}`,
-        client,
-        phone,
-        address,
-        date,
-        payment,
-        items: [...currentSaleCart],
-        subtotal,
-        discount,
-        total,
-        costTotal
-      });
-
-      saveState();
-      closeSheet('sheet-sale');
-      renderAll();
-      showToast('Venda confirmada e estoque atualizado!');
-    }
-
-    // ==================== GASTOS & FORNECEDORES (COM QTD DE PEÇAS E BANHO) ====================
-    function setExpenseFilter(tab) {
-      expenseTypeFilter = tab;
-      ['ALL', 'PECAS', 'OPERACIONAL', 'FORNECEDORES'].forEach(t => {
-        const btn = document.getElementById(`exp-tab-${t}`);
-        if (t === tab) {
-          btn.classList.add('bg-[#523f31]', 'text-white');
-          btn.classList.remove('text-[#523f31]');
-        } else {
-          btn.classList.remove('bg-[#523f31]', 'text-white');
-          btn.classList.add('text-[#523f31]');
-        }
-      });
-      document.getElementById('expense-filters-bar').classList.toggle('hidden', tab === 'FORNECEDORES');
-      renderExpenses();
-    }
-
-    function openExpenseSheet() {
-      document.getElementById('exp-type').value = 'PECAS';
-      document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
-      document.getElementById('exp-supplier').value = '';
-      document.getElementById('exp-amount').value = '';
-      document.getElementById('exp-piece-qty').value = 10;
-      document.getElementById('exp-plating').value = 'Ouro 18k';
-      document.getElementById('exp-address').value = '';
-      document.getElementById('exp-note').value = '';
-      toggleExpensePieceFields();
-      updateExpenseAvgCostPreview();
-      openSheet('sheet-expense');
-    }
-
-    function toggleExpensePieceFields() {
-      const isPiece = document.getElementById('exp-type').value === 'PECAS';
-      document.getElementById('exp-piece-details-box').classList.toggle('hidden', !isPiece);
-    }
-
-    function updateExpenseAvgCostPreview() {
-      const qty = parseInt(document.getElementById('exp-piece-qty').value, 10) || 0;
-      const amount = parseFloat(document.getElementById('exp-amount').value) || 0;
-      const avg = qty > 0 ? amount / qty : 0;
-      document.getElementById('exp-avg-unit-cost').textContent = `${formatBRL(avg)} / un.`;
-    }
-
-    function submitExpense(e) {
-      e.preventDefault();
-      const type = document.getElementById('exp-type').value;
-      const category = document.getElementById('exp-category').value;
-      const date = document.getElementById('exp-date').value;
-      const supplier = document.getElementById('exp-supplier').value.trim();
-      const amount = parseFloat(document.getElementById('exp-amount').value) || 0;
-      const address = document.getElementById('exp-address').value.trim();
-      const note = document.getElementById('exp-note').value.trim();
-
-      const plating = type === 'PECAS' ? document.getElementById('exp-plating').value : '';
-      const pieceQty = type === 'PECAS' ? (parseInt(document.getElementById('exp-piece-qty').value, 10) || 1) : 0;
-
-      state.expenses.unshift({
-        id: 'e_' + Date.now(),
-        type,
-        category,
-        plating,
-        pieceQty,
-        date,
-        supplier,
-        address,
-        amount,
-        note
-      });
-
-      saveState();
-      closeSheet('sheet-expense');
-      renderAll();
-      showToast('Saída registrada no fluxo de caixa!');
-    }
-
-    function renderExpenses() {
-      const listEl = document.getElementById('expenses-list');
-      const expenses = filterByPeriod(state.expenses);
-
-      if (expenseTypeFilter === 'FORNECEDORES') {
-        const map = {};
-        expenses.forEach(e => {
-          const key = e.supplier || 'Fornecedor Diverso';
-          if (!map[key]) {
-            map[key] = { name: key, address: e.address || 'Endereço não cadastrado', total: 0, count: 0, pieces: 0, categories: new Set() };
-          }
-          map[key].total += Number(e.amount || 0);
-          map[key].count += 1;
-          map[key].pieces += Number(e.pieceQty || 0);
-          map[key].categories.add(e.category);
-          if (e.address) map[key].address = e.address;
-        });
-
-        const suppliers = Object.values(map).sort((a, b) => b.total - a.total);
-        if (suppliers.length === 0) {
-          listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-[#856f56] border border-[#c6bdae]">Nenhum fornecedor registrado ainda.</div>`;
-          return;
-        }
-
-        listEl.innerHTML = suppliers.map(sup => `
-          <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/80 shadow-xs space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <h4 class="text-sm font-extrabold text-[#523f31]">${sup.name}</h4>
-                <p class="text-[11px] text-[#856f56] mt-0.5">${sup.address}</p>
-              </div>
-              <span class="text-xs font-extrabold text-[#b91c1c] tabular-nums shrink-0">${formatBRL(sup.total)}</span>
-            </div>
-            <div class="flex items-center justify-between pt-2 border-t border-[#f5f2ed] text-[11px]">
-              <span class="text-[#856f56]">${sup.count} compra(s) • <strong>${sup.pieces} peças</strong></span>
-              <span class="font-bold text-[#523f31]">${Array.from(sup.categories).join(', ')}</span>
-            </div>
-          </div>
-        `).join('');
-        return;
-      }
-
-      const pieceFilter = document.getElementById('expense-piece-filter').value;
-      const platingFilter = document.getElementById('expense-plating-filter').value;
-
-      const filtered = expenses.filter(e => {
-        const matchType = expenseTypeFilter === 'ALL' || e.type === expenseTypeFilter;
-        const matchPiece = pieceFilter === 'ALL' || e.category === pieceFilter;
-        const matchPlating = platingFilter === 'ALL' || e.plating === platingFilter;
-        return matchType && matchPiece && matchPlating;
-      });
-
-      if (filtered.length === 0) {
-        listEl.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-[#856f56] border border-[#c6bdae]">Nenhum gasto encontrado neste filtro.</div>`;
-        return;
-      }
-
-      listEl.innerHTML = filtered.map(e => {
-        const isPiece = e.type === 'PECAS';
-        const avgUnit = isPiece && Number(e.pieceQty) > 0 ? Number(e.amount) / Number(e.pieceQty) : 0;
-
-        return `
-          <div class="bg-white rounded-2xl p-3.5 border border-red-200/80 shadow-xs space-y-2">
-            <div class="flex items-start justify-between gap-2">
-              <div>
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold ${isPiece ? 'bg-[#523f31] text-[#b79f7b]' : 'bg-red-100 text-[#b91c1c]'}">
-                    ${isPiece ? 'Gasto com Peças' : 'Operacional'}
-                  </span>
-                  <span class="text-[11px] font-bold text-[#856f56]">${e.category}</span>
-                  ${isPiece && e.plating ? platingBadgeHTML(e.plating) : ''}
-                </div>
-                <h4 class="text-xs font-extrabold text-[#523f31] mt-1.5">${e.supplier}</h4>
-                ${e.address ? `<p class="text-[10px] text-[#856f56]">${e.address}</p>` : ''}
-              </div>
-              <div class="text-right shrink-0">
-                <span class="text-sm font-extrabold text-[#b91c1c] tabular-nums block">↓ ${formatBRL(e.amount)}</span>
-                ${isPiece && Number(e.pieceQty) > 0 ? `<span class="text-[10px] font-bold text-[#523f31] tabular-nums">${e.pieceQty} un. (${formatBRL(avgUnit)}/un)</span>` : ''}
-              </div>
-            </div>
-            <div class="flex items-center justify-between pt-2 border-t border-[#f5f2ed] text-[11px] text-[#856f56]">
-              <span class="truncate max-w-[70%]">${e.note || 'Sem observação'}</span>
-              <span>${formatDateBR(e.date)}</span>
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
-
-    // ==================== AMBIENTE GRÁFICO (CHART.JS) & BI ====================
-    function destroyChartIfExists(key) {
-      if (chartInstances[key]) {
-        chartInstances[key].destroy();
-        delete chartInstances[key];
-      }
-    }
-
+// ... existing code ... -->
     function renderCharts() {
       if (typeof Chart === 'undefined' || activeTab !== 'excel') return;
 
       Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
       Chart.defaults.color = '#523f31';
 
-      // 1. Gráfico de Barras Comparativo Mês a Mês (Entradas vs Peças vs Operacional)
+      const filteredSales = filterByPeriod(state.sales);
+      const filteredExpenses = filterByPeriod(state.expenses);
+
+      // 1. Gráfico de Barras Comparativo Mês a Mês (Jan/26 a Dez/26)
       const monthMap = {};
+      [
+        '2026-01', '2026-02', '2026-03', '2026-04', '2026-05', '2026-06',
+        '2026-07', '2026-08', '2026-09', '2026-10', '2026-11', '2026-12'
+      ].forEach(ym => {
+        monthMap[ym] = { inVal: 0, piecesVal: 0, opVal: 0 };
+      });
+
       state.sales.forEach(s => {
         const ym = (s.date || '').slice(0, 7);
         if (!ym) return;
@@ -2298,25 +1257,25 @@
         chartInstances.cashflow = new Chart(ctxCash, {
           type: 'bar',
           data: {
-            labels: monthLabels.length ? monthLabels : ['Atual'],
+            labels: monthLabels,
             datasets: [
               {
                 label: 'Entrada (Vendas)',
                 data: sortedMonths.map(m => monthMap[m].inVal),
                 backgroundColor: '#15803d',
-                borderRadius: 8
+                borderRadius: 6
               },
               {
                 label: 'Gasto com Peças',
                 data: sortedMonths.map(m => monthMap[m].piecesVal),
                 backgroundColor: '#b91c1c',
-                borderRadius: 8
+                borderRadius: 6
               },
               {
                 label: 'Gastos Gerais',
                 data: sortedMonths.map(m => monthMap[m].opVal),
                 backgroundColor: '#f87171',
-                borderRadius: 8
+                borderRadius: 6
               }
             ]
           },
@@ -2326,15 +1285,15 @@
             plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } } },
             scales: {
               y: { beginAtZero: true, grid: { color: '#e6dfd5' }, ticks: { font: { size: 10 } } },
-              x: { grid: { display: false }, ticks: { font: { size: 10, weight: 'bold' } } }
+              x: { grid: { display: false }, ticks: { font: { size: 9, weight: 'bold' } } }
             }
           }
         });
       }
 
-      // 2. Gráfico de Rosca: Faturamento por Categoria
+      // 2. Gráfico de Rosca: Faturamento por Categoria (respeita o filtro do topo)
       const catRevenue = {};
-      state.sales.forEach(s => {
+      filteredSales.forEach(s => {
         s.items.forEach(i => {
           const prod = state.products.find(p => p.sku === i.sku);
           const cat = i.category || (prod ? prod.category : 'Outros');
@@ -2366,12 +1325,12 @@
         });
       }
 
-      // 3. Gráfico por Tipo de Banho (Vendidas vs Estoque Atual)
+      // 3. Gráfico por Tipo de Banho (Vendidas no período vs Estoque Atual)
       const platings = ['Ouro 18k', 'Prata 925', 'Ródio Branco'];
       const soldByPlating = { 'Ouro 18k': 0, 'Prata 925': 0, 'Ródio Branco': 0 };
       const stockByPlating = { 'Ouro 18k': 0, 'Prata 925': 0, 'Ródio Branco': 0 };
 
-      state.sales.forEach(s => {
+      filteredSales.forEach(s => {
         s.items.forEach(i => {
           const prod = state.products.find(p => p.sku === i.sku);
           const pl = i.plating || (prod ? prod.plating : 'Ouro 18k');
@@ -2417,9 +1376,9 @@
         });
       }
 
-      // 4. Gráfico Formas de Pagamento
+      // 4. Gráfico Formas de Pagamento (respeita o filtro do topo)
       const payMap = {};
-      state.sales.forEach(s => {
+      filteredSales.forEach(s => {
         payMap[s.payment] = (payMap[s.payment] || 0) + Number(s.total || 0);
       });
 
@@ -2449,9 +1408,11 @@
     }
 
     function renderBI() {
-      // Ranking Peças Mais Lucrativas
+      const filteredSales = filterByPeriod(state.sales);
+
+      // Ranking Peças Mais Lucrativas (no período selecionado)
       const prodProfitMap = {};
-      state.sales.forEach(s => {
+      filteredSales.forEach(s => {
         s.items.forEach(i => {
           if (!prodProfitMap[i.sku]) {
             prodProfitMap[i.sku] = { sku: i.sku, name: i.name, qty: 0, profit: 0 };
@@ -2481,9 +1442,9 @@
         `).join('');
       }
 
-      // Ranking Clientes VIP (Clicável para abrir última venda da cliente)
+      // Ranking Clientes VIP (no período selecionado)
       const clientMap = {};
-      state.sales.forEach(s => {
+      filteredSales.forEach(s => {
         const key = s.client || 'Cliente';
         if (!clientMap[key]) clientMap[key] = { name: key, orders: 0, total: 0, lastSaleId: s.id };
         clientMap[key].orders += 1;
@@ -2493,7 +1454,7 @@
       const topClients = Object.values(clientMap).sort((a, b) => b.total - a.total).slice(0, 5);
       const topClientsEl = document.getElementById('top-clients-ranking');
       if (topClients.length === 0) {
-        topClientsEl.innerHTML = `<p class="text-xs text-[#856f56]">Nenhuma cliente registrada ainda.</p>`;
+        topClientsEl.innerHTML = `<p class="text-xs text-[#856f56]">Nenhuma cliente registrada neste período.</p>`;
       } else {
         topClientsEl.innerHTML = topClients.map((c, idx) => `
           <div onclick="openSaleDetailModal('${c.lastSaleId}')" class="flex items-center justify-between p-2.5 rounded-xl bg-[#f5f2ed] hover:bg-[#ebe4d8] cursor-pointer transition">
