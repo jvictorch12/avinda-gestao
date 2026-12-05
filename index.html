@@ -8,6 +8,9 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
+  <!-- Chart.js para gráficos interativos -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
   <!-- SheetJS para exportação/importação Excel (.xlsx) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
 
@@ -26,7 +29,7 @@
               bronze: '#856f56',
               gold: '#b79f7b',
               sand: '#c6bdae',
-              cream: '#f7f4ef',
+              cream: '#f5f2ed',
               surface: '#ffffff'
             }
           },
@@ -46,7 +49,7 @@
     }
 
     body {
-      background-color: #e9e3d9;
+      background-color: #e6dfd5;
       color: #523f31;
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       margin: 0;
@@ -57,7 +60,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Scrollbar discreta dentro do App Shell */
+    /* Scrollbar discreta */
     .app-scroll::-webkit-scrollbar {
       width: 4px;
       height: 4px;
@@ -78,7 +81,19 @@
       scrollbar-width: none;
     }
 
-    /* Animação dos Bottom Sheets */
+    /* Barra inferior verdadeiramente fixa */
+    #bottom-nav-fixed {
+      position: fixed;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 100%;
+      max-width: 480px;
+      z-index: 50;
+      padding-bottom: max(12px, env(safe-area-inset-bottom));
+    }
+
+    /* Animação dos Bottom Sheets e Modais */
     @keyframes slideUpSheet {
       from {
         transform: translateY(100%);
@@ -90,11 +105,11 @@
       }
     }
     .animate-sheet {
-      animation: slideUpSheet 0.28s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+      animation: slideUpSheet 0.26s cubic-bezier(0.16, 1, 0.3, 1) forwards;
     }
 
     @keyframes fadeIn {
-      from { opacity: 0; transform: scale(0.96); }
+      from { opacity: 0; transform: scale(0.97); }
       to { opacity: 1; transform: scale(1); }
     }
     .animate-fade {
@@ -102,17 +117,16 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex items-center justify-center sm:py-4">
+<body class="min-h-screen flex justify-center">
 
   <!-- ==================== CENTRALIZED APP SHELL ==================== -->
-  <div id="app-shell" class="relative w-full max-w-[480px] h-screen sm:h-[860px] sm:max-h-[94vh] bg-[#f7f4ef] sm:rounded-[34px] sm:border-[6px] sm:border-[#523f31] sm:shadow-2xl flex flex-col overflow-hidden">
+  <div id="app-shell" class="relative w-full max-w-[480px] min-h-screen bg-[#f5f2ed] sm:border-x sm:border-[#c6bdae]/70 sm:shadow-2xl flex flex-col">
 
     <!-- ==================== FIXED TOP APP BAR ==================== -->
-    <header class="shrink-0 bg-[#523f31] text-white px-5 pt-4 pb-3.5 shadow-md z-20">
+    <header class="sticky top-0 bg-[#523f31] text-white px-5 pt-4 pb-3.5 shadow-md z-30">
       <div class="flex items-center justify-between">
         <div class="flex items-center gap-2.5">
           <div class="w-9 h-9 rounded-2xl bg-[#856f56]/40 border border-[#b79f7b]/50 flex items-center justify-center">
-            <!-- Inline SVG Diamond/Gem Brand Emblem -->
             <svg class="w-5 h-5 text-[#b79f7b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M6 3h12l4 6-10 13L2 9Z" />
               <path d="M11 3 8 9l4 13 4-13-3-6" />
@@ -144,12 +158,12 @@
     </header>
 
     <!-- ==================== TOAST NOTIFICATION ==================== -->
-    <div id="toast-container" class="pointer-events-none absolute top-20 inset-x-4 z-50 flex flex-col items-center gap-2"></div>
+    <div id="toast-container" class="pointer-events-none fixed top-20 left-1/2 -translate-x-1/2 w-full max-w-[440px] px-4 z-[60] flex flex-col items-center gap-2"></div>
 
-    <!-- ==================== SCROLLABLE VIEWPORT ==================== -->
-    <main id="main-viewport" class="flex-1 overflow-y-auto app-scroll px-4 pt-4 pb-28 space-y-4">
+    <!-- ==================== MAIN CONTENT (COM PB-28 PARA NÃO ESCONDER ATRÁS DA BARRA FIXA) ==================== -->
+    <main id="main-viewport" class="flex-1 px-4 pt-4 pb-28 space-y-4">
 
-      <!-- ==================== TAB 1: INÍCIO (DASHBOARD & FLUXO DE CAIXA) ==================== -->
+      <!-- ==================== TAB 1: INÍCIO (DASHBOARD & ÚLTIMAS VENDAS) ==================== -->
       <section id="tab-inicio" class="space-y-4 animate-fade">
 
         <!-- Card Principal: Saldo Líquido & Lucro Real -->
@@ -177,76 +191,76 @@
           </div>
         </div>
 
-        <!-- Grid 2x2: Entradas (Verde) vs Saídas (Vermelho) -->
+        <!-- Grid 2x2: Entrada (Vendas) vs Saídas (Vermelho) - SEM 'A RECEBER / FIADO' -->
         <div class="grid grid-cols-2 gap-3">
-          <!-- Entradas / Vendas -->
+          <!-- Entrada (Vendas) -->
           <div class="bg-white rounded-2xl p-3.5 border border-emerald-200 shadow-xs">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Entradas</span>
-              <span class="w-6 h-6 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center font-bold text-xs">↑</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-800">Entrada (Vendas)</span>
+              <span class="w-6 h-6 rounded-lg bg-emerald-100 text-[#15803d] flex items-center justify-center font-bold text-xs">↑</span>
             </div>
-            <p id="kpi-total-sales" class="mt-2 text-lg font-extrabold text-emerald-700 tabular-nums">R$ 0,00</p>
-            <p id="kpi-sales-count" class="text-[11px] text-emerald-700/80 font-medium mt-0.5">0 vendas</p>
+            <p id="kpi-total-sales" class="mt-2 text-lg font-extrabold text-[#15803d] tabular-nums">R$ 0,00</p>
+            <p id="kpi-sales-count" class="text-[11px] text-emerald-800/80 font-medium mt-0.5">0 vendas à vista</p>
           </div>
 
-          <!-- A Receber (Fiado) -->
-          <div class="bg-white rounded-2xl p-3.5 border border-amber-200 shadow-xs">
+          <!-- Ticket Médio -->
+          <div class="bg-white rounded-2xl p-3.5 border border-[#b79f7b]/70 shadow-xs">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800">A Receber</span>
-              <span class="w-6 h-6 rounded-lg bg-amber-100 text-amber-700 flex items-center justify-center">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#523f31]">Ticket Médio</span>
+              <span class="w-6 h-6 rounded-lg bg-[#f5f2ed] text-[#856f56] flex items-center justify-center">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
               </span>
             </div>
-            <p id="kpi-pending-sales" class="mt-2 text-lg font-extrabold text-amber-700 tabular-nums">R$ 0,00</p>
-            <p id="kpi-pending-count" class="text-[11px] text-amber-800/80 font-medium mt-0.5">0 pendentes</p>
+            <p id="kpi-ticket-avg" class="mt-2 text-lg font-extrabold text-[#523f31] tabular-nums">R$ 0,00</p>
+            <p id="kpi-pieces-sold" class="text-[11px] text-[#856f56] font-medium mt-0.5">0 peças vendidas</p>
           </div>
 
-          <!-- Investimento em Peças -->
+          <!-- Gasto com Peças -->
           <div class="bg-white rounded-2xl p-3.5 border border-red-200 shadow-xs">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-red-800">Compra Peças</span>
-              <span class="w-6 h-6 rounded-lg bg-red-100 text-red-700 flex items-center justify-center font-bold text-xs">↓</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-red-900">Gasto com Peças</span>
+              <span class="w-6 h-6 rounded-lg bg-red-100 text-[#b91c1c] flex items-center justify-center font-bold text-xs">↓</span>
             </div>
-            <p id="kpi-invest-pieces" class="mt-2 text-lg font-extrabold text-red-700 tabular-nums">R$ 0,00</p>
-            <p class="text-[11px] text-red-700/80 font-medium mt-0.5">Estoque adquirido</p>
+            <p id="kpi-invest-pieces" class="mt-2 text-lg font-extrabold text-[#b91c1c] tabular-nums">R$ 0,00</p>
+            <p id="kpi-invest-pieces-qty" class="text-[11px] text-red-800/80 font-medium mt-0.5">0 peças compradas</p>
           </div>
 
           <!-- Gastos Operacionais -->
           <div class="bg-white rounded-2xl p-3.5 border border-red-200 shadow-xs">
             <div class="flex items-center justify-between">
-              <span class="text-[11px] font-bold uppercase tracking-wider text-red-800">Gastos Gerais</span>
-              <span class="w-6 h-6 rounded-lg bg-red-100 text-red-700 flex items-center justify-center font-bold text-xs">↓</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-red-900">Gastos Gerais</span>
+              <span class="w-6 h-6 rounded-lg bg-red-100 text-[#b91c1c] flex items-center justify-center font-bold text-xs">↓</span>
             </div>
-            <p id="kpi-op-expenses" class="mt-2 text-lg font-extrabold text-red-700 tabular-nums">R$ 0,00</p>
-            <p class="text-[11px] text-red-700/80 font-medium mt-0.5">Embalagens e taxas</p>
+            <p id="kpi-op-expenses" class="mt-2 text-lg font-extrabold text-[#b91c1c] tabular-nums">R$ 0,00</p>
+            <p class="text-[11px] text-red-800/80 font-medium mt-0.5">Embalagens e taxas</p>
           </div>
         </div>
 
-        <!-- Termômetro Entradas vs Saídas -->
+        <!-- Termômetro Entrada (Vendas) vs Saídas -->
         <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/70 shadow-xs space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#523f31]">Termômetro Entradas × Saídas</h3>
-            <span id="ratio-label" class="text-[11px] font-bold text-emerald-700 tabular-nums">100% saudável</span>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#523f31]">Termômetro Entrada (Vendas) × Saídas</h3>
+            <span id="ratio-label" class="text-[11px] font-bold text-[#15803d] tabular-nums">Saudável</span>
           </div>
 
           <div class="space-y-2">
             <div>
               <div class="flex justify-between text-xs font-semibold mb-1">
-                <span class="text-emerald-700">↑ Total Entradas (Vendas)</span>
-                <span id="bar-in-text" class="text-emerald-700 tabular-nums font-bold">R$ 0,00</span>
+                <span class="text-[#15803d]">↑ Total Entrada (Vendas)</span>
+                <span id="bar-in-text" class="text-[#15803d] tabular-nums font-bold">R$ 0,00</span>
               </div>
               <div class="w-full h-2.5 bg-emerald-100 rounded-full overflow-hidden">
-                <div id="bar-in-fill" class="h-full bg-emerald-600 rounded-full transition-all duration-500" style="width: 65%"></div>
+                <div id="bar-in-fill" class="h-full bg-[#15803d] rounded-full transition-all duration-500" style="width: 65%"></div>
               </div>
             </div>
 
             <div>
               <div class="flex justify-between text-xs font-semibold mb-1">
-                <span class="text-red-700">↓ Total Saídas (Peças + Gastos)</span>
-                <span id="bar-out-text" class="text-red-700 tabular-nums font-bold">R$ 0,00</span>
+                <span class="text-[#b91c1c]">↓ Total Saídas (Gasto com Peças + Gerais)</span>
+                <span id="bar-out-text" class="text-[#b91c1c] tabular-nums font-bold">R$ 0,00</span>
               </div>
               <div class="w-full h-2.5 bg-red-100 rounded-full overflow-hidden">
-                <div id="bar-out-fill" class="h-full bg-red-600 rounded-full transition-all duration-500" style="width: 35%"></div>
+                <div id="bar-out-fill" class="h-full bg-[#b91c1c] rounded-full transition-all duration-500" style="width: 35%"></div>
               </div>
             </div>
           </div>
@@ -259,56 +273,55 @@
               <h3 class="text-xs font-bold uppercase tracking-wider text-[#523f31]">Meta de Faturamento</h3>
               <p id="goal-subtitle" class="text-xs text-[#856f56] mt-0.5 tabular-nums">R$ 0,00 de R$ 2.500,00</p>
             </div>
-            <button onclick="openGoalSheet()" class="px-2.5 py-1 rounded-xl bg-[#f7f4ef] border border-[#c6bdae] text-[11px] font-bold text-[#523f31] active:scale-95">
+            <button onclick="openGoalSheet()" class="px-2.5 py-1 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-[11px] font-bold text-[#523f31] active:scale-95">
               Editar Meta
             </button>
           </div>
-          <div class="w-full h-3 bg-[#e9e3d9] rounded-full overflow-hidden">
-            <div id="goal-progress-bar" class="h-full bg-gradient-to-r from-[#856f56] to-emerald-600 rounded-full transition-all duration-500" style="width: 0%"></div>
+          <div class="w-full h-3 bg-[#e6dfd5] rounded-full overflow-hidden">
+            <div id="goal-progress-bar" class="h-full bg-gradient-to-r from-[#856f56] to-[#15803d] rounded-full transition-all duration-500" style="width: 0%"></div>
           </div>
           <div class="flex justify-between items-center mt-1.5 text-[11px] font-semibold">
-            <span id="goal-percent" class="text-emerald-700 tabular-nums">0% atingido</span>
+            <span id="goal-percent" class="text-[#15803d] tabular-nums">0% atingido</span>
             <span id="goal-remaining" class="text-[#856f56] tabular-nums">Faltam R$ 0,00</span>
           </div>
         </div>
 
-        <!-- Alertas de Fiado Pendente (1-toque para dar baixa) -->
-        <div id="pending-receivables-box" class="hidden bg-amber-50/90 rounded-2xl p-4 border border-amber-300 space-y-2.5">
-          <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-amber-900 flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-amber-700" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              Pagamentos Pendentes (Fiado)
-            </h3>
-          </div>
-          <div id="pending-receivables-list" class="space-y-2"></div>
-        </div>
-
         <!-- Alertas de Estoque Baixo -->
-        <div id="low-stock-box" class="hidden bg-red-50/80 rounded-2xl p-4 border border-red-200 space-y-2.5">
+        <div id="low-stock-box" class="hidden bg-red-50/90 rounded-2xl p-4 border border-red-200 space-y-2.5">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-red-800 flex items-center gap-1.5">
-              <svg class="w-4 h-4 text-red-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+            <h3 class="text-xs font-bold uppercase tracking-wider text-[#b91c1c] flex items-center gap-1.5">
+              <svg class="w-4 h-4 text-[#b91c1c]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
               Reposição Urgente (Estoque Baixo)
             </h3>
-            <button onclick="switchTab('estoque')" class="text-[11px] font-bold text-red-700 underline">Ver Estoque</button>
+            <button onclick="switchTab('estoque')" class="text-[11px] font-bold text-[#b91c1c] underline">Ver Estoque</button>
           </div>
           <div id="low-stock-list" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
         </div>
 
-        <!-- Últimas Vendas Realizadas -->
+        <!-- Últimas Vendas Realizadas (Interativo: clique no nome/card para detalhes) -->
         <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/70 shadow-xs space-y-3">
           <div class="flex items-center justify-between">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-[#523f31]">Últimas Vendas</h3>
-            <button onclick="openSaleSheet()" class="text-xs font-bold text-emerald-700 flex items-center gap-1">
-              <span>+ Nova Venda</span>
+            <div>
+              <h3 class="text-xs font-bold uppercase tracking-wider text-[#523f31]">Últimas Vendas</h3>
+              <p class="text-[10px] text-[#856f56]">Toque no nome da cliente para ver detalhes e WhatsApp</p>
+            </div>
+            <button onclick="openSaleSheet()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#15803d] active:scale-95">
+              + Nova Venda
             </button>
           </div>
+
+          <!-- Busca rápida nas vendas -->
+          <div class="relative">
+            <svg class="w-3.5 h-3.5 text-[#856f56] absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+            <input type="text" id="sales-history-search" oninput="renderDashboard()" placeholder="Filtrar vendas por cliente ou código..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae]/80 text-xs text-[#523f31] placeholder-[#856f56]/70 focus:outline-none focus:border-[#523f31]" />
+          </div>
+
           <div id="recent-sales-list" class="space-y-2.5"></div>
         </div>
 
       </section>
 
-      <!-- ==================== TAB 2: ESTOQUE DE PEÇAS ==================== -->
+      <!-- ==================== TAB 2: ESTOQUE DE PEÇAS (SEM BOTÕES +/-) ==================== -->
       <section id="tab-estoque" class="hidden space-y-4 animate-fade">
         <div class="flex items-center justify-between">
           <div>
@@ -324,15 +337,19 @@
         <!-- Barra de Busca -->
         <div class="relative">
           <svg class="w-4 h-4 text-[#856f56] absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="stock-search" oninput="renderStock()" placeholder="Buscar por código (BR-01, CR-01) ou nome..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-[#c6bdae] text-sm text-[#523f31] placeholder-[#856f56]/70 focus:outline-none focus:border-[#523f31]" />
+          <input type="text" id="stock-search" oninput="renderStock()" placeholder="Buscar por código (BR-01, CR-01), nome ou banho..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-[#c6bdae] text-sm text-[#523f31] placeholder-[#856f56]/70 focus:outline-none focus:border-[#523f31]" />
         </div>
 
         <!-- Filtros por Categoria -->
-        <div id="stock-category-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1">
-          <!-- Gerado via JS -->
+        <div id="stock-category-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
+
+        <!-- Filtro por Tipo de Banho -->
+        <div class="flex items-center gap-2">
+          <span class="text-[11px] font-bold text-[#856f56] shrink-0">Banho:</span>
+          <div id="stock-plating-pills" class="flex gap-1.5 overflow-x-auto no-scrollbar"></div>
         </div>
 
-        <!-- Lista de Cards de Produtos com Foto -->
+        <!-- Lista de Cards de Produtos com Foto (Quantidade somente leitura + Editar) -->
         <div id="stock-list" class="space-y-3"></div>
       </section>
 
@@ -341,68 +358,146 @@
         <div class="flex items-center justify-between">
           <div>
             <h2 class="text-lg font-extrabold text-[#523f31]">Gastos & Fornecedores</h2>
-            <p class="text-xs text-[#856f56]">Controle segregado de compras e despesas</p>
+            <p class="text-xs text-[#856f56]">Compras de peças por banho e despesas gerais</p>
           </div>
-          <button onclick="openExpenseSheet()" class="px-3.5 py-2.5 rounded-2xl bg-red-700 text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
+          <button onclick="openExpenseSheet()" class="px-3.5 py-2.5 rounded-2xl bg-[#b91c1c] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
             <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
             <span>Lançar Gasto</span>
           </button>
         </div>
 
-        <!-- Sub-abas: Todos / Compra de Peças / Operacional / Fornecedores -->
-        <div class="grid grid-cols-4 gap-1.5 bg-[#e9e3d9] p-1 rounded-2xl">
+        <!-- Sub-abas: Todos / Gasto com Peças / Despesas / Fornecedores -->
+        <div class="grid grid-cols-4 gap-1.5 bg-[#e6dfd5] p-1 rounded-2xl">
           <button onclick="setExpenseFilter('ALL')" id="exp-tab-ALL" class="py-2 rounded-xl text-[11px] font-bold bg-[#523f31] text-white transition">Todos</button>
           <button onclick="setExpenseFilter('PECAS')" id="exp-tab-PECAS" class="py-2 rounded-xl text-[11px] font-bold text-[#523f31] transition">Peças</button>
           <button onclick="setExpenseFilter('OPERACIONAL')" id="exp-tab-OPERACIONAL" class="py-2 rounded-xl text-[11px] font-bold text-[#523f31] transition">Despesas</button>
           <button onclick="setExpenseFilter('FORNECEDORES')" id="exp-tab-FORNECEDORES" class="py-2 rounded-xl text-[11px] font-bold text-[#523f31] transition">Fornec.</button>
         </div>
 
-        <!-- Filtro por Categoria de Peça -->
-        <div id="expense-category-bar" class="flex items-center gap-2">
-          <span class="text-xs font-semibold text-[#856f56] shrink-0">Filtrar peça:</span>
-          <select id="expense-piece-filter" onchange="renderExpenses()" class="flex-1 bg-white border border-[#c6bdae] rounded-xl px-3 py-2 text-xs font-semibold text-[#523f31]">
-            <option value="ALL">Todas as Categorias</option>
-            <option value="Brinco">Brinco</option>
-            <option value="Colar">Colar</option>
-            <option value="Choker">Choker</option>
-            <option value="Anel">Anel</option>
-            <option value="Pulseira">Pulseira</option>
-            <option value="Conjunto">Conjunto</option>
-            <option value="Embalagens">Embalagens / Saquinhos</option>
-            <option value="Taxas / Frete">Taxas / Frete / Outros</option>
-          </select>
+        <!-- Filtros por Categoria e Tipo de Banho -->
+        <div id="expense-filters-bar" class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-[10px] font-bold text-[#856f56] mb-1">Categoria</label>
+            <select id="expense-piece-filter" onchange="renderExpenses()" class="w-full bg-white border border-[#c6bdae] rounded-xl px-2.5 py-2 text-xs font-semibold text-[#523f31]">
+              <option value="ALL">Todas Categorias</option>
+              <option value="Brinco">Brinco</option>
+              <option value="Colar">Colar</option>
+              <option value="Choker">Choker</option>
+              <option value="Anel">Anel</option>
+              <option value="Pulseira">Pulseira</option>
+              <option value="Conjunto">Conjunto</option>
+              <option value="Misto">Misto (Várias Peças)</option>
+              <option value="Embalagens">Embalagens / Saquinhos</option>
+              <option value="Taxas / Frete">Taxas / Frete / Outros</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-[10px] font-bold text-[#856f56] mb-1">Tipo de Banho</label>
+            <select id="expense-plating-filter" onchange="renderExpenses()" class="w-full bg-white border border-[#c6bdae] rounded-xl px-2.5 py-2 text-xs font-semibold text-[#523f31]">
+              <option value="ALL">Todos os Banhos</option>
+              <option value="Ouro 18k">Ouro 18k</option>
+              <option value="Prata 925">Prata 925</option>
+              <option value="Ródio Branco">Ródio Branco</option>
+              <option value="Misto">Misto</option>
+            </select>
+          </div>
         </div>
 
         <!-- Lista de Lançamentos de Gastos ou Fornecedores -->
         <div id="expenses-list" class="space-y-3"></div>
       </section>
 
-      <!-- ==================== TAB 4: EXCEL & BI (INTELIGÊNCIA) ==================== -->
+      <!-- ==================== TAB 4: GRÁFICOS & EXCEL (AMBIENTE BI VISUAL COMPLETO) ==================== -->
       <section id="tab-excel" class="hidden space-y-4 animate-fade">
         <div>
-          <h2 class="text-lg font-extrabold text-[#523f31]">Inteligência & Planilha Excel</h2>
-          <p class="text-xs text-[#856f56]">Rankings de lucro e backup completo em .xlsx</p>
+          <h2 class="text-lg font-extrabold text-[#523f31]">Análises Gráficas & Excel</h2>
+          <p class="text-xs text-[#856f56]">Indicadores visuais da avina e base de dados .xlsx</p>
+        </div>
+
+        <!-- Gráfico 1: Barras Comparativo Mensal (Entrada (Vendas) vs Gasto com Peças vs Operacional) -->
+        <div class="bg-white rounded-3xl p-4 border border-[#c6bdae]/80 shadow-xs space-y-2">
+          <div class="flex items-center justify-between">
+            <div>
+              <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#523f31]">Fluxo Financeiro Comparativo</h3>
+              <p class="text-[11px] text-[#856f56]">Entrada (Vendas) × Gasto com Peças × Gastos Gerais</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-lg bg-[#f5f2ed] text-[10px] font-bold text-[#523f31]">R$</span>
+          </div>
+          <div class="relative h-56 w-full">
+            <canvas id="chart-cashflow"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 2: Rosca Faturamento por Categoria de Peça -->
+        <div class="bg-white rounded-3xl p-4 border border-[#c6bdae]/80 shadow-xs space-y-2">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#523f31]">Faturamento por Categoria</h3>
+            <p class="text-[11px] text-[#856f56]">Participação de cada linha nas vendas</p>
+          </div>
+          <div class="relative h-56 w-full">
+            <canvas id="chart-categories"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 3: Distribuição por Tipo de Banho (Ouro 18k, Prata 925, Ródio Branco) -->
+        <div class="bg-white rounded-3xl p-4 border border-[#c6bdae]/80 shadow-xs space-y-2">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#523f31]">Desempenho por Tipo de Banho</h3>
+            <p class="text-[11px] text-[#856f56]">Unidades vendidas vs estoque atual por banho</p>
+          </div>
+          <div class="relative h-52 w-full">
+            <canvas id="chart-plating"></canvas>
+          </div>
+        </div>
+
+        <!-- Gráfico 4: Formas de Pagamento -->
+        <div class="bg-white rounded-3xl p-4 border border-[#c6bdae]/80 shadow-xs space-y-2">
+          <div>
+            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#523f31]">Formas de Pagamento</h3>
+            <p class="text-[11px] text-[#856f56]">Volume recebido por meio de pagamento</p>
+          </div>
+          <div class="relative h-48 w-full">
+            <canvas id="chart-payments"></canvas>
+          </div>
+        </div>
+
+        <!-- Ranking: Peças Mais Lucrativas -->
+        <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/70 shadow-xs space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#523f31] flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#b79f7b]" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
+            Peças Mais Lucrativas
+          </h3>
+          <div id="top-products-ranking" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Ranking: Clientes VIP (Clicáveis para ver última compra) -->
+        <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/70 shadow-xs space-y-3">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-[#523f31] flex items-center gap-1.5">
+            <svg class="w-4 h-4 text-[#856f56]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            Clientes VIP (Toque para ver detalhes)
+          </h3>
+          <div id="top-clients-ranking" class="space-y-2"></div>
         </div>
 
         <!-- Card Base de Dados Excel (.xlsx) -->
         <div class="bg-white rounded-3xl p-4 border border-[#b79f7b] shadow-xs space-y-3">
           <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-emerald-800 flex items-center justify-center shrink-0">
+            <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-[#15803d] flex items-center justify-center shrink-0">
               <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 6-6"/><path d="m9 9 6 6"/></svg>
             </div>
             <div>
               <h3 class="text-sm font-extrabold text-[#523f31]">Base de Dados avina (.xlsx)</h3>
-              <p class="text-xs text-[#856f56]">Gera planilha com 5 abas: Caixa, Vendas, Estoque, Gastos e Clientes.</p>
+              <p class="text-xs text-[#856f56]">Exporta 4 abas completas: Fluxo_de_Caixa, Vendas_Detalhadas, Estoque_Atual e Gastos_e_Fornecedores.</p>
             </div>
           </div>
 
           <div class="grid grid-cols-2 gap-2.5 pt-1">
-            <button onclick="exportExcel()" class="py-3 px-3 rounded-2xl bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
+            <button onclick="exportExcel()" class="py-3 px-3 rounded-2xl bg-[#15803d] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>Baixar Excel</span>
             </button>
 
-            <label class="py-3 px-3 rounded-2xl bg-[#f7f4ef] border border-[#856f56] text-[#523f31] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
+            <label class="py-3 px-3 rounded-2xl bg-[#f5f2ed] border border-[#856f56] text-[#523f31] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
               <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
               <span>Importar Excel</span>
               <input type="file" accept=".xlsx,.xls" onchange="importExcel(event)" class="hidden" />
@@ -410,40 +505,12 @@
           </div>
         </div>
 
-        <!-- Ranking: Peças Campeãs de Lucro -->
-        <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/70 shadow-xs space-y-3">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-[#523f31] flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-[#b79f7b]" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            Peças Campeãs de Lucro
-          </h3>
-          <div id="top-products-ranking" class="space-y-2.5"></div>
-        </div>
-
-        <!-- Ranking: Clientes VIP -->
-        <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/70 shadow-xs space-y-3">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-[#523f31] flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-[#856f56]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            Clientes VIP (Maior Faturamento)
-          </h3>
-          <div id="top-clients-ranking" class="space-y-2"></div>
-        </div>
-
-        <!-- Restaurar Dados de Demonstração -->
-        <div class="bg-[#e9e3d9]/60 rounded-2xl p-4 border border-[#c6bdae] flex items-center justify-between gap-3">
-          <div>
-            <p class="text-xs font-bold text-[#523f31]">Modo Demonstração</p>
-            <p class="text-[11px] text-[#856f56]">Recarregar peças com fotos e vendas simuladas.</p>
-          </div>
-          <button onclick="resetDemoData()" class="px-3 py-2 rounded-xl bg-[#523f31] text-white text-xs font-bold shrink-0 active:scale-95">
-            Restaurar Demo
-          </button>
-        </div>
       </section>
 
     </main>
 
-    <!-- ==================== FIXED BOTTOM NAVIGATION BAR (WITH INLINE SVGs) ==================== -->
-    <nav class="shrink-0 bg-white border-t border-[#c6bdae]/70 px-2 pt-2 pb-3 flex items-end justify-around z-30 shadow-[0_-4px_20px_rgba(82,63,49,0.06)]">
+    <!-- ==================== BARRA INFERIOR VERDADEIRAMENTE FIXA ==================== -->
+    <nav id="bottom-nav-fixed" class="bg-white border-t border-[#c6bdae]/80 px-2 pt-2 flex items-end justify-around shadow-[0_-6px_24px_rgba(82,63,49,0.08)]">
 
       <!-- Botão 1: Início -->
       <button onclick="switchTab('inicio')" id="nav-inicio" class="nav-btn flex flex-col items-center justify-center w-16 py-1 text-[#523f31] transition">
@@ -451,12 +518,12 @@
           <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
           <polyline points="9 22 9 12 15 12 15 22"/>
         </svg>
-        <span class="text-[11px] font-bold">Início</span>
+        <span class="text-[11px] font-extrabold">Início</span>
       </button>
 
       <!-- Botão 2: Estoque -->
       <button onclick="switchTab('estoque')" id="nav-estoque" class="nav-btn relative flex flex-col items-center justify-center w-16 py-1 text-[#856f56] transition">
-        <span id="nav-stock-badge" class="hidden absolute top-0.5 right-3 w-4 h-4 rounded-full bg-red-600 text-white text-[9px] font-extrabold flex items-center justify-center">!</span>
+        <span id="nav-stock-badge" class="hidden absolute top-0.5 right-3 w-4 h-4 rounded-full bg-[#b91c1c] text-white text-[9px] font-extrabold flex items-center justify-center">!</span>
         <svg class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <path d="M6 3h12l4 6-10 13L2 9Z"/>
           <path d="M11 3 8 9l4 13 4-13-3-6"/>
@@ -465,9 +532,9 @@
         <span class="text-[11px] font-semibold">Estoque</span>
       </button>
 
-      <!-- Botão Central Flutuante (+ Vender) -->
+      <!-- Botão Central Elevado (+ Vender) -->
       <div class="flex flex-col items-center -mt-7">
-        <button onclick="openSaleSheet()" aria-label="Registrar Nova Venda" class="w-14 h-14 rounded-full bg-[#523f31] text-[#b79f7b] border-4 border-[#f7f4ef] shadow-xl flex items-center justify-center active:scale-90 transition">
+        <button onclick="openSaleSheet()" aria-label="Registrar Nova Venda" class="w-14 h-14 rounded-full bg-[#523f31] text-[#b79f7b] border-4 border-[#f5f2ed] shadow-xl flex items-center justify-center active:scale-90 transition">
           <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="5" x2="12" y2="19"/>
             <line x1="5" y1="12" x2="19" y2="12"/>
@@ -485,102 +552,137 @@
         <span class="text-[11px] font-semibold">Gastos</span>
       </button>
 
-      <!-- Botão 5: Excel & BI -->
+      <!-- Botão 5: Gráficos & Excel -->
       <button onclick="switchTab('excel')" id="nav-excel" class="nav-btn flex flex-col items-center justify-center w-16 py-1 text-[#856f56] transition">
         <svg class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
           <line x1="18" y1="20" x2="18" y2="10"/>
           <line x1="12" y1="20" x2="12" y2="4"/>
           <line x1="6" y1="20" x2="6" y2="14"/>
         </svg>
-        <span class="text-[11px] font-semibold">Excel & BI</span>
+        <span class="text-[11px] font-semibold">Gráficos</span>
       </button>
 
     </nav>
 
-    <!-- ==================== BOTTOM SHEET 1: PDV RÁPIDO (NOVA VENDA) ==================== -->
-    <div id="sheet-sale" class="hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-[2px] flex flex-col justify-end">
-      <div class="bg-[#f7f4ef] rounded-t-3xl max-h-[90%] flex flex-col shadow-2xl animate-sheet">
+    <!-- ==================== BOTTOM SHEET 1: PDV RÁPIDO APRIMORADO (NOVA VENDA) ==================== -->
+    <div id="sheet-sale" class="hidden fixed inset-0 z-[55] bg-black/55 backdrop-blur-[2px] flex justify-center items-end">
+      <div class="bg-[#f5f2ed] w-full max-w-[480px] rounded-t-3xl max-h-[93vh] flex flex-col shadow-2xl animate-sheet">
         <div class="px-5 pt-3 pb-3 bg-white rounded-t-3xl border-b border-[#c6bdae]/60 flex items-center justify-between shrink-0">
           <div>
             <div class="w-10 h-1 bg-[#c6bdae] rounded-full mb-2"></div>
-            <h3 class="text-base font-extrabold text-[#523f31]">Registrar Nova Venda</h3>
-            <p class="text-[11px] text-[#856f56]">Desconta automaticamente do estoque</p>
+            <h3 class="text-base font-extrabold text-[#523f31]">Nova Venda • PDV avina</h3>
+            <p class="text-[11px] text-[#856f56]">Toque nas peças para adicionar e informe os dados da cliente</p>
           </div>
-          <button onclick="closeSheet('sheet-sale')" class="w-8 h-8 rounded-full bg-[#f7f4ef] text-[#523f31] flex items-center justify-center font-bold">✕</button>
+          <button onclick="closeSheet('sheet-sale')" class="w-8 h-8 rounded-full bg-[#f5f2ed] text-[#523f31] flex items-center justify-center font-bold">✕</button>
         </div>
 
         <form onsubmit="submitSale(event)" class="p-4 overflow-y-auto app-scroll space-y-3.5">
-          <div class="grid grid-cols-2 gap-2.5">
-            <div>
-              <label class="block text-[11px] font-bold text-[#523f31] mb-1">Nome da Cliente *</label>
-              <input type="text" id="sale-client" required placeholder="Ex: Mariana Silva" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
-            </div>
-            <div>
-              <label class="block text-[11px] font-bold text-[#523f31] mb-1">Data da Venda *</label>
-              <input type="date" id="sale-date" required class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
-            </div>
-          </div>
 
-          <div>
-            <label class="block text-[11px] font-bold text-[#523f31] mb-1">Forma de Pagamento *</label>
-            <select id="sale-payment" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-bold text-[#523f31]">
-              <option value="Pix">Pix (Recebido na hora)</option>
-              <option value="Cartão Crédito">Cartão de Crédito</option>
-              <option value="Cartão Débito">Cartão de Débito</option>
-              <option value="Dinheiro">Dinheiro</option>
-              <option value="Fiado / A Receber">Fiado / A Receber (Pendente)</option>
-            </select>
-          </div>
-
-          <!-- Adicionar Peça ao Carrinho -->
+          <!-- Bloco 1: Dados da Cliente (Nome, WhatsApp e Endereço) -->
           <div class="bg-white p-3.5 rounded-2xl border border-[#c6bdae] space-y-2.5">
-            <label class="block text-[11px] font-bold uppercase tracking-wider text-[#856f56]">Selecionar Peça do Estoque</label>
-            <div class="flex gap-2">
-              <select id="sale-product-select" onchange="previewSaleSelectedProduct()" class="flex-1 px-2.5 py-2.5 rounded-xl bg-[#f7f4ef] border border-[#c6bdae] text-xs font-semibold text-[#523f31]">
-                <!-- Populado via JS -->
-              </select>
-              <input type="number" id="sale-qty-input" value="1" min="1" class="w-16 px-2 py-2.5 rounded-xl bg-[#f7f4ef] border border-[#c6bdae] text-xs font-extrabold text-center text-[#523f31]" />
-              <button type="button" onclick="addSaleItem()" class="px-3.5 py-2.5 rounded-xl bg-[#523f31] text-white text-xs font-bold shrink-0 active:scale-95">
-                + Add
-              </button>
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-[#856f56]">Dados da Cliente & Entrega</span>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-[#523f31] mb-1">Nome da Cliente *</label>
+                <input type="text" id="sale-client" required placeholder="Ex: Mariana Silva" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#523f31] mb-1">WhatsApp / Telefone *</label>
+                <input type="tel" id="sale-phone" required oninput="maskPhoneInput(this)" placeholder="(31) 99999-9999" maxlength="15" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-semibold text-[#523f31] tabular-nums" />
+              </div>
             </div>
 
-            <!-- Miniatura da peça selecionada -->
-            <div id="sale-selected-preview" class="hidden flex items-center gap-2.5 p-2 rounded-xl bg-[#f7f4ef] border border-[#c6bdae]/60"></div>
-
-            <!-- Itens adicionados na venda -->
-            <div id="sale-cart-list" class="space-y-2 pt-1"></div>
-          </div>
-
-          <!-- Resumo Financeiro da Venda -->
-          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 flex items-center justify-between">
             <div>
-              <span class="text-[11px] font-semibold text-emerald-800 block">Total da Venda</span>
-              <span id="sale-total-display" class="text-xl font-extrabold text-emerald-700 tabular-nums">R$ 0,00</span>
+              <label class="block text-[11px] font-bold text-[#523f31] mb-1">Endereço de Entrega *</label>
+              <input type="text" id="sale-address" required placeholder="Rua, nº, Bairro / Complemento" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
             </div>
-            <div class="text-right">
-              <span class="text-[11px] font-semibold text-emerald-800 block">Lucro Líquido</span>
-              <span id="sale-profit-display" class="text-sm font-extrabold text-emerald-700 tabular-nums">↑ R$ 0,00</span>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-[#523f31] mb-1">Data da Venda *</label>
+                <input type="date" id="sale-date" required class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#523f31] mb-1">Forma de Pagamento *</label>
+                <select id="sale-payment" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-bold text-[#523f31]">
+                  <option value="Pix">Pix</option>
+                  <option value="Cartão de Crédito">Cartão de Crédito</option>
+                  <option value="Cartão de Débito">Cartão de Débito</option>
+                  <option value="Dinheiro">Dinheiro</option>
+                </select>
+              </div>
             </div>
           </div>
 
-          <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-700 text-white font-extrabold text-sm shadow-md active:scale-98 transition">
+          <!-- Bloco 2: Vitrine Rápida de Peças (Busca + Carrossel Visual com 1 Toque) -->
+          <div class="bg-white p-3.5 rounded-2xl border border-[#c6bdae] space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-bold uppercase tracking-wider text-[#856f56]">Selecionar Peças (1 Toque)</span>
+              <span id="sale-catalog-count" class="text-[10px] font-bold text-[#856f56]"></span>
+            </div>
+
+            <!-- Busca rápida por código ou nome -->
+            <div class="relative">
+              <svg class="w-3.5 h-3.5 text-[#856f56] absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+              <input type="text" id="sale-quick-search" oninput="renderSaleCatalogPicker()" placeholder="Buscar peça por código (BR-01) ou nome..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
+            </div>
+
+            <!-- Lista horizontal visual de peças disponíveis -->
+            <div id="sale-visual-picker" class="flex gap-2.5 overflow-x-auto no-scrollbar pb-1"></div>
+
+            <!-- Carrinho da Venda Atual -->
+            <div class="pt-2 border-t border-[#f5f2ed] space-y-2">
+              <span class="block text-[11px] font-bold text-[#523f31]">Itens no Pedido:</span>
+              <div id="sale-cart-list" class="space-y-2"></div>
+            </div>
+
+            <!-- Campo Opcional de Desconto -->
+            <div class="pt-2 border-t border-[#f5f2ed] flex items-center justify-between gap-3">
+              <label class="text-xs font-bold text-[#523f31]">Desconto (R$):</label>
+              <input type="number" id="sale-discount" value="0" min="0" step="0.01" oninput="renderSaleTotals()" class="w-28 px-3 py-1.5 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-right text-xs font-extrabold text-[#b91c1c] tabular-nums" />
+            </div>
+          </div>
+
+          <!-- Bloco 3: Resumo Financeiro da Venda -->
+          <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-3.5 space-y-1.5">
+            <div class="flex justify-between text-xs text-emerald-900">
+              <span>Subtotal:</span>
+              <span id="sale-subtotal-display" class="font-bold tabular-nums">R$ 0,00</span>
+            </div>
+            <div class="flex justify-between text-xs text-[#b91c1c]">
+              <span>Desconto:</span>
+              <span id="sale-discount-display" class="font-bold tabular-nums">- R$ 0,00</span>
+            </div>
+            <div class="pt-1.5 border-t border-emerald-200 flex items-center justify-between">
+              <div>
+                <span class="text-[11px] font-semibold text-emerald-900 block">Total Final Pago</span>
+                <span id="sale-total-display" class="text-xl font-extrabold text-[#15803d] tabular-nums">R$ 0,00</span>
+              </div>
+              <div class="text-right">
+                <span class="text-[11px] font-semibold text-emerald-900 block">Lucro Líquido</span>
+                <span id="sale-profit-display" class="text-sm font-extrabold text-[#15803d] tabular-nums">↑ R$ 0,00</span>
+              </div>
+            </div>
+          </div>
+
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#15803d] text-white font-extrabold text-sm shadow-md active:scale-98 transition">
             Confirmar Venda e Baixar Estoque
           </button>
         </form>
       </div>
     </div>
 
-    <!-- ==================== BOTTOM SHEET 2: CADASTRAR / EDITAR PEÇA COM FOTO ==================== -->
-    <div id="sheet-product" class="hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-[2px] flex flex-col justify-end">
-      <div class="bg-[#f7f4ef] rounded-t-3xl max-h-[92%] flex flex-col shadow-2xl animate-sheet">
+    <!-- ==================== BOTTOM SHEET 2: CADASTRAR / EDITAR PEÇA COM BANHO E FOTO ==================== -->
+    <div id="sheet-product" class="hidden fixed inset-0 z-[55] bg-black/55 backdrop-blur-[2px] flex justify-center items-end">
+      <div class="bg-[#f5f2ed] w-full max-w-[480px] rounded-t-3xl max-h-[93vh] flex flex-col shadow-2xl animate-sheet">
         <div class="px-5 pt-3 pb-3 bg-white rounded-t-3xl border-b border-[#c6bdae]/60 flex items-center justify-between shrink-0">
           <div>
             <div class="w-10 h-1 bg-[#c6bdae] rounded-full mb-2"></div>
             <h3 id="product-sheet-title" class="text-base font-extrabold text-[#523f31]">Cadastrar Nova Peça</h3>
-            <p class="text-[11px] text-[#856f56]">Código automático (BR-01, CR-01...) e foto</p>
+            <p class="text-[11px] text-[#856f56]">Código automático, tipo de banho, foto e margem</p>
           </div>
-          <button onclick="closeSheet('sheet-product')" class="w-8 h-8 rounded-full bg-[#f7f4ef] text-[#523f31] flex items-center justify-center font-bold">✕</button>
+          <button onclick="closeSheet('sheet-product')" class="w-8 h-8 rounded-full bg-[#f5f2ed] text-[#523f31] flex items-center justify-center font-bold">✕</button>
         </div>
 
         <form onsubmit="submitProduct(event)" class="p-4 overflow-y-auto app-scroll space-y-3.5">
@@ -588,13 +690,13 @@
 
           <!-- Área de Foto da Peça -->
           <div class="bg-white p-3.5 rounded-2xl border border-[#c6bdae] flex items-center gap-3.5">
-            <div id="prod-photo-preview" onclick="document.getElementById('prod-photo-file').click()" class="w-20 h-20 rounded-2xl bg-[#f7f4ef] border-2 border-dashed border-[#b79f7b] flex flex-col items-center justify-center overflow-hidden cursor-pointer shrink-0">
+            <div id="prod-photo-preview" onclick="document.getElementById('prod-photo-file').click()" class="w-20 h-20 rounded-2xl bg-[#f5f2ed] border-2 border-dashed border-[#b79f7b] flex flex-col items-center justify-center overflow-hidden cursor-pointer shrink-0">
               <svg class="w-6 h-6 text-[#856f56]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
               <span class="text-[9px] font-bold text-[#856f56] mt-1">Foto</span>
             </div>
             <div class="flex-1 space-y-1.5">
               <p class="text-xs font-bold text-[#523f31]">Foto da Semijoia</p>
-              <p class="text-[11px] text-[#856f56] leading-tight">Tire foto na hora ou escolha da galeria para exibir no catálogo.</p>
+              <p class="text-[11px] text-[#856f56] leading-tight">Tire foto na hora ou escolha da galeria para exibir no estoque e no PDV.</p>
               <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#523f31] text-white text-[11px] font-bold cursor-pointer active:scale-95">
                 <svg class="w-3.5 h-3.5 text-[#b79f7b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 <span>Escolher / Tirar Foto</span>
@@ -621,60 +723,70 @@
             </div>
           </div>
 
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[11px] font-bold text-[#523f31] mb-1">Tipo de Banho *</label>
+              <select id="prod-plating" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-bold text-[#523f31]">
+                <option value="Ouro 18k">Ouro 18k</option>
+                <option value="Prata 925">Prata 925</option>
+                <option value="Ródio Branco">Ródio Branco</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-[#523f31] mb-1">Fornecedor</label>
+              <input type="text" id="prod-supplier" placeholder="Ex: Brutos Limeira" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
+            </div>
+          </div>
+
           <div>
             <label class="block text-[11px] font-bold text-[#523f31] mb-1">Nome / Descrição da Peça *</label>
-            <input type="text" id="prod-name" required placeholder="Ex: Argola Orgânica Banho Ouro 18k" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
+            <input type="text" id="prod-name" required placeholder="Ex: Argola Orgânica Lisa" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
           </div>
 
           <div class="grid grid-cols-3 gap-2">
             <div>
-              <label class="block text-[11px] font-bold text-[#523f31] mb-1">Qtd. Atual *</label>
+              <label class="block text-[11px] font-bold text-[#523f31] mb-1">Qtd. Estoque *</label>
               <input type="number" id="prod-qty" required min="0" value="5" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-extrabold text-[#523f31] tabular-nums" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-red-700 mb-1">Custo (R$) *</label>
-              <input type="number" id="prod-cost" required step="0.01" min="0" oninput="updateProdMarginPreview()" placeholder="25.00" class="w-full px-3 py-2.5 rounded-xl bg-white border border-red-200 text-xs font-extrabold text-red-700 tabular-nums" />
+              <label class="block text-[11px] font-bold text-[#b91c1c] mb-1">Custo (R$) *</label>
+              <input type="number" id="prod-cost" required step="0.01" min="0" oninput="updateProdMarginPreview()" placeholder="25.00" class="w-full px-3 py-2.5 rounded-xl bg-white border border-red-200 text-xs font-extrabold text-[#b91c1c] tabular-nums" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-emerald-700 mb-1">Venda (R$) *</label>
-              <input type="number" id="prod-price" required step="0.01" min="0" oninput="updateProdMarginPreview()" placeholder="79.90" class="w-full px-3 py-2.5 rounded-xl bg-white border border-emerald-200 text-xs font-extrabold text-emerald-700 tabular-nums" />
+              <label class="block text-[11px] font-bold text-[#15803d] mb-1">Venda (R$) *</label>
+              <input type="number" id="prod-price" required step="0.01" min="0" oninput="updateProdMarginPreview()" placeholder="79.90" class="w-full px-3 py-2.5 rounded-xl bg-white border border-emerald-200 text-xs font-extrabold text-[#15803d] tabular-nums" />
             </div>
-          </div>
-
-          <div>
-            <label class="block text-[11px] font-bold text-[#523f31] mb-1">Fornecedor da Peça</label>
-            <input type="text" id="prod-supplier" placeholder="Ex: Limeira Brutos Ouro" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
           </div>
 
           <div class="bg-emerald-50 border border-emerald-200 rounded-2xl px-3.5 py-2.5 flex items-center justify-between text-xs">
             <span class="font-semibold text-emerald-900">Lucro estimado por peça:</span>
-            <span id="prod-margin-preview" class="font-extrabold text-emerald-700 tabular-nums">↑ R$ 0,00 (0%)</span>
+            <span id="prod-margin-preview" class="font-extrabold text-[#15803d] tabular-nums">↑ R$ 0,00 (0%)</span>
           </div>
 
           <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#523f31] text-white font-extrabold text-sm shadow-md active:scale-98 transition">
-            Salvar Peça no Estoque
+            Salvar Alterações no Estoque
           </button>
         </form>
       </div>
     </div>
 
-    <!-- ==================== BOTTOM SHEET 3: LANÇAR GASTO / COMPRA FORNECEDOR ==================== -->
-    <div id="sheet-expense" class="hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-[2px] flex flex-col justify-end">
-      <div class="bg-[#f7f4ef] rounded-t-3xl max-h-[90%] flex flex-col shadow-2xl animate-sheet">
+    <!-- ==================== BOTTOM SHEET 3: LANÇAR GASTO COM QTD DE PEÇAS E TIPO DE BANHO ==================== -->
+    <div id="sheet-expense" class="hidden fixed inset-0 z-[55] bg-black/55 backdrop-blur-[2px] flex justify-center items-end">
+      <div class="bg-[#f5f2ed] w-full max-w-[480px] rounded-t-3xl max-h-[93vh] flex flex-col shadow-2xl animate-sheet">
         <div class="px-5 pt-3 pb-3 bg-white rounded-t-3xl border-b border-[#c6bdae]/60 flex items-center justify-between shrink-0">
           <div>
             <div class="w-10 h-1 bg-[#c6bdae] rounded-full mb-2"></div>
             <h3 class="text-base font-extrabold text-[#523f31]">Registrar Saída / Gasto</h3>
-            <p class="text-[11px] text-[#856f56]">Separe investimento em peças de gastos operacionais</p>
+            <p class="text-[11px] text-[#856f56]">Informe quantidade de peças e tipo de banho na compra</p>
           </div>
-          <button onclick="closeSheet('sheet-expense')" class="w-8 h-8 rounded-full bg-[#f7f4ef] text-[#523f31] flex items-center justify-center font-bold">✕</button>
+          <button onclick="closeSheet('sheet-expense')" class="w-8 h-8 rounded-full bg-[#f5f2ed] text-[#523f31] flex items-center justify-center font-bold">✕</button>
         </div>
 
         <form onsubmit="submitExpense(event)" class="p-4 overflow-y-auto app-scroll space-y-3.5">
           <div>
             <label class="block text-[11px] font-bold text-[#523f31] mb-1">Tipo de Saída *</label>
-            <select id="exp-type" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-bold text-[#523f31]">
-              <option value="PECAS">Investimento em Peças (Compra de Estoque)</option>
+            <select id="exp-type" onchange="toggleExpensePieceFields()" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-bold text-[#523f31]">
+              <option value="PECAS">Gasto com Peças (Compra de Estoque)</option>
               <option value="OPERACIONAL">Gasto Operacional (Embalagens, Taxas, Frete)</option>
             </select>
           </div>
@@ -689,6 +801,7 @@
                 <option value="Anel">Anel</option>
                 <option value="Pulseira">Pulseira</option>
                 <option value="Conjunto">Conjunto</option>
+                <option value="Misto">Misto (Várias Peças)</option>
                 <option value="Embalagens">Embalagens / Saquinhos</option>
                 <option value="Taxas / Frete">Taxas / Frete / Outros</option>
               </select>
@@ -699,14 +812,38 @@
             </div>
           </div>
 
+          <!-- Campos Específicos de Peças: Quantidade de Peças e Tipo de Banho -->
+          <div id="exp-piece-details-box" class="bg-white p-3.5 rounded-2xl border border-[#b79f7b] space-y-2.5">
+            <span class="block text-[11px] font-bold uppercase tracking-wider text-[#856f56]">Especificação das Peças Compradas</span>
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="block text-[11px] font-bold text-[#523f31] mb-1">Tipo de Banho *</label>
+                <select id="exp-plating" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-bold text-[#523f31]">
+                  <option value="Ouro 18k">Ouro 18k</option>
+                  <option value="Prata 925">Prata 925</option>
+                  <option value="Ródio Branco">Ródio Branco</option>
+                  <option value="Misto">Misto</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-bold text-[#523f31] mb-1">Qtd. de Peças *</label>
+                <input type="number" id="exp-piece-qty" min="1" value="10" oninput="updateExpenseAvgCostPreview()" class="w-full px-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-xs font-extrabold text-[#523f31] tabular-nums" />
+              </div>
+            </div>
+            <div class="flex items-center justify-between text-[11px] pt-1">
+              <span class="text-[#856f56] font-medium">Custo médio por peça neste lote:</span>
+              <span id="exp-avg-unit-cost" class="font-extrabold text-[#b91c1c] tabular-nums">R$ 0,00 / un.</span>
+            </div>
+          </div>
+
           <div class="grid grid-cols-2 gap-2.5">
             <div>
               <label class="block text-[11px] font-bold text-[#523f31] mb-1">Fornecedor / Loja *</label>
               <input type="text" id="exp-supplier" required placeholder="Ex: Brutos Limeira" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
             </div>
             <div>
-              <label class="block text-[11px] font-bold text-red-700 mb-1">Valor Pago (R$) *</label>
-              <input type="number" id="exp-amount" required step="0.01" min="0.01" placeholder="350.00" class="w-full px-3 py-2.5 rounded-xl bg-white border border-red-200 text-xs font-extrabold text-red-700 tabular-nums" />
+              <label class="block text-[11px] font-bold text-[#b91c1c] mb-1">Valor Total Pago (R$) *</label>
+              <input type="number" id="exp-amount" required step="0.01" min="0.01" oninput="updateExpenseAvgCostPreview()" placeholder="350.00" class="w-full px-3 py-2.5 rounded-xl bg-white border border-red-200 text-xs font-extrabold text-[#b91c1c] tabular-nums" />
             </div>
           </div>
 
@@ -717,44 +854,64 @@
 
           <div>
             <label class="block text-[11px] font-bold text-[#523f31] mb-1">Observação / Detalhes</label>
-            <input type="text" id="exp-note" placeholder="Ex: Lote com 15 pares de brincos banho ouro" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
+            <input type="text" id="exp-note" placeholder="Ex: Lote com argolas e colares ponto de luz" class="w-full px-3 py-2.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-semibold text-[#523f31]" />
           </div>
 
-          <button type="submit" class="w-full py-3.5 rounded-2xl bg-red-700 text-white font-extrabold text-sm shadow-md active:scale-98 transition">
+          <button type="submit" class="w-full py-3.5 rounded-2xl bg-[#b91c1c] text-white font-extrabold text-sm shadow-md active:scale-98 transition">
             Registrar Saída Financeira
           </button>
         </form>
       </div>
     </div>
 
+    <!-- ==================== MODAL: DETALHES COMPLETOS DA VENDA (AO CLICAR NO NOME DA CLIENTE) ==================== -->
+    <div id="modal-sale-detail" onclick="closeSheet('modal-sale-detail')" class="hidden fixed inset-0 z-[60] bg-black/60 backdrop-blur-[2px] flex justify-center items-end sm:items-center p-0 sm:p-4">
+      <div onclick="event.stopPropagation()" class="bg-[#f5f2ed] w-full max-w-[480px] rounded-t-3xl sm:rounded-3xl max-h-[90vh] flex flex-col shadow-2xl border border-[#b79f7b] animate-sheet">
+        <div class="px-5 pt-4 pb-3 bg-[#523f31] text-white rounded-t-3xl flex items-center justify-between shrink-0">
+          <div>
+            <span id="detail-sale-id" class="text-[10px] font-bold uppercase tracking-widest text-[#b79f7b]">PEDIDO #001</span>
+            <h3 id="detail-sale-client" class="text-lg font-extrabold text-white mt-0.5">Nome da Cliente</h3>
+          </div>
+          <button onclick="closeSheet('modal-sale-detail')" class="w-8 h-8 rounded-full bg-white/15 text-white font-bold flex items-center justify-center">✕</button>
+        </div>
+
+        <div id="detail-sale-body" class="p-4 overflow-y-auto app-scroll space-y-3.5">
+          <!-- Preenchido via JS -->
+        </div>
+      </div>
+    </div>
+
     <!-- ==================== MODAL: EDITAR META MENSAL ==================== -->
-    <div id="sheet-goal" class="hidden absolute inset-0 z-40 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-5">
+    <div id="sheet-goal" class="hidden fixed inset-0 z-[55] bg-black/55 backdrop-blur-[2px] flex items-center justify-center p-5">
       <div class="bg-white rounded-3xl p-5 w-full max-w-xs border border-[#c6bdae] shadow-2xl space-y-4 animate-fade">
         <div class="flex items-center justify-between">
           <h3 class="text-base font-extrabold text-[#523f31]">Meta de Faturamento</h3>
-          <button onclick="closeSheet('sheet-goal')" class="w-7 h-7 rounded-full bg-[#f7f4ef] text-[#523f31] font-bold text-xs">✕</button>
+          <button onclick="closeSheet('sheet-goal')" class="w-7 h-7 rounded-full bg-[#f5f2ed] text-[#523f31] font-bold text-xs">✕</button>
         </div>
         <div>
           <label class="block text-xs font-semibold text-[#856f56] mb-1">Valor da meta mensal (R$)</label>
-          <input type="number" id="goal-input" step="50" min="100" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f7f4ef] border border-[#c6bdae] text-base font-extrabold text-[#523f31] tabular-nums" />
+          <input type="number" id="goal-input" step="50" min="100" class="w-full px-3.5 py-2.5 rounded-xl bg-[#f5f2ed] border border-[#c6bdae] text-base font-extrabold text-[#523f31] tabular-nums" />
         </div>
         <button onclick="saveGoal()" class="w-full py-3 rounded-2xl bg-[#523f31] text-white font-bold text-xs">Salvar Meta</button>
       </div>
     </div>
 
     <!-- ==================== MODAL: ZOOM DA FOTO DO PRODUTO ==================== -->
-    <div id="modal-photo-zoom" onclick="closeSheet('modal-photo-zoom')" class="hidden absolute inset-0 z-50 bg-black/80 backdrop-blur-xs flex flex-col items-center justify-center p-5">
+    <div id="modal-photo-zoom" onclick="closeSheet('modal-photo-zoom')" class="hidden fixed inset-0 z-[65] bg-black/80 backdrop-blur-xs flex flex-col items-center justify-center p-5">
       <div onclick="event.stopPropagation()" class="bg-white rounded-3xl overflow-hidden max-w-sm w-full shadow-2xl border border-[#b79f7b] animate-fade">
-        <div class="relative aspect-square bg-[#f7f4ef]">
+        <div class="relative aspect-square bg-[#f5f2ed]">
           <img id="zoom-photo-img" src="" alt="Foto ampliada" class="w-full h-full object-cover" />
           <button onclick="closeSheet('modal-photo-zoom')" class="absolute top-3 right-3 w-9 h-9 rounded-full bg-[#523f31]/90 text-white font-bold flex items-center justify-center shadow-md">✕</button>
         </div>
         <div class="p-4 flex items-center justify-between">
           <div>
-            <span id="zoom-photo-sku" class="px-2 py-0.5 rounded-lg bg-[#523f31] text-[#b79f7b] text-[11px] font-extrabold">BR-01</span>
+            <div class="flex items-center gap-1.5">
+              <span id="zoom-photo-sku" class="px-2 py-0.5 rounded-lg bg-[#523f31] text-[#b79f7b] text-[11px] font-extrabold">BR-01</span>
+              <span id="zoom-photo-plating" class="px-2 py-0.5 rounded-lg bg-[#f5f2ed] border border-[#c6bdae] text-[#523f31] text-[10px] font-bold">Ouro 18k</span>
+            </div>
             <h4 id="zoom-photo-name" class="text-sm font-bold text-[#523f31] mt-1">Nome da Peça</h4>
           </div>
-          <span id="zoom-photo-price" class="text-base font-extrabold text-emerald-700 tabular-nums">R$ 0,00</span>
+          <span id="zoom-photo-price" class="text-base font-extrabold text-[#15803d] tabular-nums">R$ 0,00</span>
         </div>
       </div>
     </div>
@@ -763,70 +920,64 @@
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    const STORAGE_KEY = 'avina_gestao_v3';
+    const STORAGE_KEY = 'avina_gestao_v4';
 
-    // Gerador de fotos realistas de estúdio (SVG Data URI) para o catálogo inicial
-    function createStudioJewelryPhoto(type, sku) {
-      const palettes = {
-        'BR-01': { bg1: '#f5efe6', bg2: '#e4d7c5', accent: '#b79f7b' },
-        'BR-02': { bg1: '#f2ece4', bg2: '#dfd2c0', accent: '#9e825c' },
-        'CR-01': { bg1: '#f6f1ea', bg2: '#e6dac8', accent: '#b79f7b' },
-        'CK-01': { bg1: '#f3ede5', bg2: '#e1d4c2', accent: '#856f56' },
-        'AN-01': { bg1: '#f7f2eb', bg2: '#e8dccb', accent: '#b79f7b' },
-        'PL-01': { bg1: '#f4eee6', bg2: '#e3d6c4', accent: '#9e825c' },
-        'CJ-01': { bg1: '#f5efe7', bg2: '#e2d4c0', accent: '#856f56' }
-      };
-      const p = palettes[sku] || { bg1: '#f5efe6', bg2: '#e4d7c5', accent: '#b79f7b' };
+    // Gerador de fotos vetoriais/SVG de estúdio em alta nitidez
+    function createStudioJewelryPhoto(type, sku, plating = 'Ouro 18k') {
+      const isSilver = plating === 'Prata 925' || plating === 'Ródio Branco';
+      const metalStops = isSilver
+        ? `<stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/>`
+        : `<stop offset="0%" stop-color="#e5d1a8"/><stop offset="50%" stop-color="#b79f7b"/><stop offset="100%" stop-color="#7c6244"/>`;
 
       let art = '';
       if (type === 'hoops') {
         art = `
           <ellipse cx="122" cy="148" rx="34" ry="8" fill="#523f31" opacity="0.10"/>
           <ellipse cx="182" cy="154" rx="34" ry="8" fill="#523f31" opacity="0.10"/>
-          <path d="M98 92 C86 112, 92 142, 118 144 C142 146, 152 120, 140 96 C132 82, 108 80, 98 92 Z" fill="none" stroke="url(#goldGrad)" stroke-width="11" stroke-linecap="round"/>
-          <path d="M158 98 C146 118, 152 148, 178 150 C202 152, 212 126, 200 102 C192 88, 168 86, 158 98 Z" fill="none" stroke="url(#goldGrad)" stroke-width="11" stroke-linecap="round"/>
+          <path d="M98 92 C86 112, 92 142, 118 144 C142 146, 152 120, 140 96 C132 82, 108 80, 98 92 Z" fill="none" stroke="url(#metalGrad)" stroke-width="11" stroke-linecap="round"/>
+          <path d="M158 98 C146 118, 152 148, 178 150 C202 152, 212 126, 200 102 C192 88, 168 86, 158 98 Z" fill="none" stroke="url(#metalGrad)" stroke-width="11" stroke-linecap="round"/>
         `;
       } else if (type === 'drop') {
         art = `
-          <circle cx="116" cy="82" r="7" fill="url(#goldGrad)"/>
-          <path d="M116 92 C104 114, 102 134, 116 142 C130 134, 128 114, 116 92 Z" fill="url(#goldGrad)"/>
-          <circle cx="116" cy="122" r="5" fill="#ffffff" opacity="0.9"/>
-          <circle cx="184" cy="88" r="7" fill="url(#goldGrad)"/>
-          <path d="M184 98 C172 120, 170 140, 184 148 C198 140, 196 120, 184 98 Z" fill="url(#goldGrad)"/>
-          <circle cx="184" cy="128" r="5" fill="#ffffff" opacity="0.9"/>
+          <circle cx="116" cy="82" r="7" fill="url(#metalGrad)"/>
+          <path d="M116 92 C104 114, 102 134, 116 142 C130 134, 128 114, 116 92 Z" fill="url(#metalGrad)"/>
+          <circle cx="116" cy="122" r="5" fill="#ffffff" opacity="0.95"/>
+          <circle cx="184" cy="88" r="7" fill="url(#metalGrad)"/>
+          <path d="M184 98 C172 120, 170 140, 184 148 C198 140, 196 120, 184 98 Z" fill="url(#metalGrad)"/>
+          <circle cx="184" cy="128" r="5" fill="#ffffff" opacity="0.95"/>
         `;
       } else if (type === 'necklace') {
         art = `
-          <path d="M84 56 Q150 176 216 56" fill="none" stroke="url(#goldGrad)" stroke-width="4.5" stroke-linecap="round"/>
-          <circle cx="150" cy="122" r="14" fill="url(#goldGrad)"/>
-          <circle cx="150" cy="122" r="8" fill="#ffffff" opacity="0.92"/>
-          <circle cx="147" cy="119" r="2.5" fill="#b79f7b" opacity="0.5"/>
+          <path d="M84 56 Q150 176 216 56" fill="none" stroke="url(#metalGrad)" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="150" cy="122" r="14" fill="url(#metalGrad)"/>
+          <circle cx="150" cy="122" r="8" fill="#ffffff" opacity="0.95"/>
+          <circle cx="147" cy="119" r="2.5" fill="#856f56" opacity="0.45"/>
         `;
       } else if (type === 'choker') {
         art = `
-          <ellipse cx="150" cy="112" rx="68" ry="34" fill="none" stroke="url(#goldGrad)" stroke-width="8"/>
+          <ellipse cx="150" cy="112" rx="68" ry="34" fill="none" stroke="url(#metalGrad)" stroke-width="8"/>
           <ellipse cx="150" cy="118" rx="64" ry="32" fill="none" stroke="#856f56" stroke-width="2" stroke-dasharray="6 4"/>
-          <circle cx="150" cy="146" r="6" fill="url(#goldGrad)"/>
+          <circle cx="150" cy="146" r="6" fill="url(#metalGrad)"/>
         `;
       } else if (type === 'ring') {
         art = `
           <ellipse cx="150" cy="162" rx="46" ry="9" fill="#523f31" opacity="0.12"/>
-          <circle cx="150" cy="122" r="36" fill="none" stroke="url(#goldGrad)" stroke-width="9"/>
-          <polygon points="150,72 162,84 150,94 138,84" fill="#ffffff" stroke="url(#goldGrad)" stroke-width="3"/>
+          <circle cx="150" cy="122" r="36" fill="none" stroke="url(#metalGrad)" stroke-width="9"/>
+          <polygon points="150,72 162,84 150,94 138,84" fill="#ffffff" stroke="url(#metalGrad)" stroke-width="3"/>
         `;
       } else if (type === 'bracelet') {
         art = `
-          <ellipse cx="150" cy="120" rx="62" ry="42" fill="none" stroke="url(#goldGrad)" stroke-width="6" stroke-dasharray="12 5"/>
-          <path d="M150 156 C142 148, 134 154, 150 168 C166 154, 158 148, 150 156 Z" fill="url(#goldGrad)"/>
+          <ellipse cx="150" cy="120" rx="62" ry="42" fill="none" stroke="url(#metalGrad)" stroke-width="6" stroke-dasharray="12 5"/>
+          <path d="M150 156 C142 148, 134 154, 150 168 C166 154, 158 148, 150 156 Z" fill="url(#metalGrad)"/>
         `;
       } else {
         art = `
-          <path d="M92 58 Q150 160 208 58" fill="none" stroke="url(#goldGrad)" stroke-width="4"/>
-          <circle cx="150" cy="112" r="13" fill="url(#goldGrad)"/>
+          <path d="M92 58 Q150 160 208 58" fill="none" stroke="url(#metalGrad)" stroke-width="4"/>
+          <circle cx="150" cy="112" r="13" fill="url(#metalGrad)"/>
           <circle cx="150" cy="112" r="7" fill="#ffffff"/>
-          <circle cx="106" cy="146" r="9" fill="url(#goldGrad)"/>
+          <circle cx="106" cy="146" r="9" fill="url(#metalGrad)"/>
           <circle cx="106" cy="146" r="4.5" fill="#ffffff"/>
-          <circle cx="194" cy="146" r="9" fill="url(#goldGrad)"/>
+          <circle cx="194" cy="146" r="9" fill="url(#metalGrad)"/>
           <circle cx="194" cy="146" r="4.5" fill="#ffffff"/>
         `;
       }
@@ -834,13 +985,11 @@
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
         <defs>
           <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="${p.bg1}"/>
-            <stop offset="100%" stop-color="${p.bg2}"/>
+            <stop offset="0%" stop-color="#f7f3ec"/>
+            <stop offset="100%" stop-color="#e4d8c7"/>
           </linearGradient>
-          <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#dfcaa0"/>
-            <stop offset="50%" stop-color="#b79f7b"/>
-            <stop offset="100%" stop-color="#7c6244"/>
+          <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            ${metalStops}
           </linearGradient>
         </defs>
         <rect width="300" height="300" fill="url(#bgGrad)"/>
@@ -856,10 +1005,16 @@
       const today = new Date();
       const yyyy = today.getFullYear();
       const mm = String(today.getMonth() + 1).padStart(2, '0');
+      const prevM = today.getMonth() === 0 ? 12 : today.getMonth();
+      const prevY = today.getMonth() === 0 ? yyyy - 1 : yyyy;
+      const pm = String(prevM).padStart(2, '0');
+
+      const d0 = `${prevY}-${pm}-22`;
       const d1 = `${yyyy}-${mm}-02`;
-      const d2 = `${yyyy}-${mm}-05`;
-      const d3 = `${yyyy}-${mm}-08`;
-      const d4 = `${yyyy}-${mm}-11`;
+      const d2 = `${yyyy}-${mm}-04`;
+      const d3 = `${yyyy}-${mm}-07`;
+      const d4 = `${yyyy}-${mm}-10`;
+      const d5 = `${yyyy}-${mm}-12`;
 
       return {
         goal: 2500,
@@ -867,120 +1022,155 @@
           {
             id: 'p1',
             sku: 'BR-01',
-            name: 'Argola Orgânica Lisa Ouro 18k',
+            name: 'Argola Orgânica Lisa',
             category: 'Brinco',
+            plating: 'Ouro 18k',
             qty: 8,
             cost: 24.00,
             price: 79.90,
             supplier: 'Brutos Limeira Ouro',
-            photo: createStudioJewelryPhoto('hoops', 'BR-01')
+            photo: createStudioJewelryPhoto('hoops', 'BR-01', 'Ouro 18k')
           },
           {
             id: 'p2',
             sku: 'BR-02',
             name: 'Brinco Gota Cravejada Zircônia',
             category: 'Brinco',
+            plating: 'Ródio Branco',
             qty: 2,
             cost: 28.50,
             price: 89.90,
             supplier: 'Brutos Limeira Ouro',
-            photo: createStudioJewelryPhoto('drop', 'BR-02')
+            photo: createStudioJewelryPhoto('drop', 'BR-02', 'Ródio Branco')
           },
           {
             id: 'p3',
             sku: 'CR-01',
             name: 'Colar Ponto de Luz Veneziana',
             category: 'Colar',
+            plating: 'Ouro 18k',
             qty: 5,
             cost: 34.00,
             price: 109.90,
             supplier: 'Galeria Guaporé Joias',
-            photo: createStudioJewelryPhoto('necklace', 'CR-01')
+            photo: createStudioJewelryPhoto('necklace', 'CR-01', 'Ouro 18k')
           },
           {
             id: 'p4',
             sku: 'CK-01',
             name: 'Choker Aro Rígido Minimalista',
             category: 'Choker',
+            plating: 'Prata 925',
             qty: 4,
             cost: 32.00,
             price: 99.90,
             supplier: 'Galeria Guaporé Joias',
-            photo: createStudioJewelryPhoto('choker', 'CK-01')
+            photo: createStudioJewelryPhoto('choker', 'CK-01', 'Prata 925')
           },
           {
             id: 'p5',
             sku: 'AN-01',
             name: 'Anel Solitário Cristal Regulável',
             category: 'Anel',
+            plating: 'Ródio Branco',
             qty: 1,
             cost: 19.50,
             price: 64.90,
             supplier: 'Ateliê São José',
-            photo: createStudioJewelryPhoto('ring', 'AN-01')
+            photo: createStudioJewelryPhoto('ring', 'AN-01', 'Ródio Branco')
           },
           {
             id: 'p6',
             sku: 'PL-01',
             name: 'Pulseira Elo Português Coração',
             category: 'Pulseira',
+            plating: 'Prata 925',
             qty: 6,
             cost: 26.00,
             price: 84.90,
             supplier: 'Brutos Limeira Ouro',
-            photo: createStudioJewelryPhoto('bracelet', 'PL-01')
+            photo: createStudioJewelryPhoto('bracelet', 'PL-01', 'Prata 925')
           },
           {
             id: 'p7',
             sku: 'CJ-01',
             name: 'Conjunto Classic Colar + Brinco',
             category: 'Conjunto',
+            plating: 'Ouro 18k',
             qty: 3,
             cost: 49.00,
             price: 149.90,
             supplier: 'Galeria Guaporé Joias',
-            photo: createStudioJewelryPhoto('set', 'CJ-01')
+            photo: createStudioJewelryPhoto('set', 'CJ-01', 'Ouro 18k')
           }
         ],
         sales: [
           {
             id: 's1',
+            orderCode: 'AV-1001',
             client: 'Camila Andrade',
+            phone: '(31) 99842-1104',
+            address: 'Rua das Acácias, 145 - Centro, Itabira/MG',
             date: d2,
             payment: 'Pix',
-            status: 'PAGO',
             items: [
-              { productId: 'p1', sku: 'BR-01', name: 'Argola Orgânica Lisa Ouro 18k', qty: 1, price: 79.90, cost: 24.00 },
-              { productId: 'p3', sku: 'CR-01', name: 'Colar Ponto de Luz Veneziana', qty: 1, price: 109.90, cost: 34.00 }
+              { productId: 'p1', sku: 'BR-01', name: 'Argola Orgânica Lisa', category: 'Brinco', plating: 'Ouro 18k', qty: 1, price: 79.90, cost: 24.00 },
+              { productId: 'p3', sku: 'CR-01', name: 'Colar Ponto de Luz Veneziana', category: 'Colar', plating: 'Ouro 18k', qty: 1, price: 109.90, cost: 34.00 }
             ],
+            subtotal: 189.80,
+            discount: 0,
             total: 189.80,
             costTotal: 58.00
           },
           {
             id: 's2',
+            orderCode: 'AV-1002',
             client: 'Beatriz Oliveira',
+            phone: '(31) 98715-6630',
+            address: 'Av. João Pinheiro, 890, Apto 202 - Pará, Itabira/MG',
             date: d3,
-            payment: 'Cartão Crédito',
-            status: 'PAGO',
+            payment: 'Cartão de Crédito',
             items: [
-              { productId: 'p7', sku: 'CJ-01', name: 'Conjunto Classic Colar + Brinco', qty: 1, price: 149.90, cost: 49.00 },
-              { productId: 'p5', sku: 'AN-01', name: 'Anel Solitário Cristal Regulável', qty: 1, price: 64.90, cost: 19.50 }
+              { productId: 'p7', sku: 'CJ-01', name: 'Conjunto Classic Colar + Brinco', category: 'Conjunto', plating: 'Ouro 18k', qty: 1, price: 149.90, cost: 49.00 },
+              { productId: 'p5', sku: 'AN-01', name: 'Anel Solitário Cristal Regulável', category: 'Anel', plating: 'Ródio Branco', qty: 1, price: 64.90, cost: 19.50 }
             ],
-            total: 214.80,
+            subtotal: 214.80,
+            discount: 10.00,
+            total: 204.80,
             costTotal: 68.50
           },
           {
             id: 's3',
+            orderCode: 'AV-1003',
             client: 'Juliana Costa',
+            phone: '(31) 99610-3389',
+            address: 'Rua Tiradentes, 52 - Campestre, Itabira/MG',
             date: d4,
-            payment: 'Fiado / A Receber',
-            status: 'PENDENTE',
+            payment: 'Pix',
             items: [
-              { productId: 'p2', sku: 'BR-02', name: 'Brinco Gota Cravejada Zircônia', qty: 1, price: 89.90, cost: 28.50 },
-              { productId: 'p4', sku: 'CK-01', name: 'Choker Aro Rígido Minimalista', qty: 1, price: 99.90, cost: 32.00 }
+              { productId: 'p2', sku: 'BR-02', name: 'Brinco Gota Cravejada Zircônia', category: 'Brinco', plating: 'Ródio Branco', qty: 1, price: 89.90, cost: 28.50 },
+              { productId: 'p4', sku: 'CK-01', name: 'Choker Aro Rígido Minimalista', category: 'Choker', plating: 'Prata 925', qty: 1, price: 99.90, cost: 32.00 }
             ],
+            subtotal: 189.80,
+            discount: 0,
             total: 189.80,
             costTotal: 60.50
+          },
+          {
+            id: 's4',
+            orderCode: 'AV-1004',
+            client: 'Fernanda Martins',
+            phone: '(31) 99124-7750',
+            address: 'Rua Esmeraldas, 310 - Amazonas, Itabira/MG',
+            date: d5,
+            payment: 'Cartão de Débito',
+            items: [
+              { productId: 'p6', sku: 'PL-01', name: 'Pulseira Elo Português Coração', category: 'Pulseira', plating: 'Prata 925', qty: 2, price: 84.90, cost: 26.00 }
+            ],
+            subtotal: 169.80,
+            discount: 0,
+            total: 169.80,
+            costTotal: 52.00
           }
         ],
         expenses: [
@@ -988,31 +1178,37 @@
             id: 'e1',
             type: 'PECAS',
             category: 'Brinco',
+            plating: 'Ouro 18k',
+            pieceQty: 12,
             date: d1,
             supplier: 'Brutos Limeira Ouro',
             address: 'Av. Costa e Silva, 420 - Limeira/SP',
-            amount: 210.00,
-            note: 'Reposição de argolas e brincos cravejados'
+            amount: 240.00,
+            note: 'Lote de argolas orgânicas e brincos banho ouro 18k'
           },
           {
             id: 'e2',
             type: 'PECAS',
             category: 'Colar',
-            date: d1,
+            plating: 'Prata 925',
+            pieceQty: 8,
+            date: d0,
             supplier: 'Galeria Guaporé Joias',
             address: 'Rua Guaporé, 118 - Belo Horizonte/MG',
-            amount: 165.00,
-            note: 'Colares veneziana e conjuntos banho ouro'
+            amount: 192.00,
+            note: 'Chokers e pulseiras em Prata 925'
           },
           {
             id: 'e3',
             type: 'OPERACIONAL',
             category: 'Embalagens',
+            plating: '',
+            pieceQty: 0,
             date: d2,
             supplier: 'Gráfica Boutique',
             address: 'Centro - Pedido WhatsApp',
             amount: 58.00,
-            note: 'Caixinhas personalizadas avina + saquinhos veludo'
+            note: 'Caixinhas personalizadas avina + saquinhos de veludo'
           }
         ]
       };
@@ -1021,9 +1217,11 @@
     let state = loadState();
     let activeTab = 'inicio';
     let stockCategoryFilter = 'ALL';
+    let stockPlatingFilter = 'ALL';
     let expenseTypeFilter = 'ALL';
     let currentSaleCart = [];
     let currentProductPhoto = '';
+    let chartInstances = {};
 
     function loadState() {
       try {
@@ -1057,10 +1255,35 @@
       return `${d}/${m}/${y}`;
     }
 
+    function maskPhoneInput(input) {
+      let v = input.value.replace(/\D/g, '').slice(0, 11);
+      if (v.length > 6) {
+        input.value = `(${v.slice(0, 2)}) ${v.slice(2, 7)}-${v.slice(7)}`;
+      } else if (v.length > 2) {
+        input.value = `(${v.slice(0, 2)}) ${v.slice(2)}`;
+      } else if (v.length > 0) {
+        input.value = `(${v}`;
+      }
+    }
+
+    function platingBadgeHTML(plating) {
+      if (!plating) return '';
+      if (plating === 'Ouro 18k') {
+        return `<span class="px-2 py-0.5 rounded-md bg-amber-100/90 text-[#523f31] border border-[#b79f7b] text-[10px] font-bold">✦ Ouro 18k</span>`;
+      }
+      if (plating === 'Prata 925') {
+        return `<span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 border border-slate-300 text-[10px] font-bold">✧ Prata 925</span>`;
+      }
+      if (plating === 'Ródio Branco') {
+        return `<span class="px-2 py-0.5 rounded-md bg-zinc-100 text-zinc-800 border border-zinc-300 text-[10px] font-bold">◈ Ródio Branco</span>`;
+      }
+      return `<span class="px-2 py-0.5 rounded-md bg-[#f5f2ed] text-[#856f56] border border-[#c6bdae] text-[10px] font-bold">${plating}</span>`;
+    }
+
     function showToast(msg, type = 'success') {
       const box = document.getElementById('toast-container');
       const el = document.createElement('div');
-      const bg = type === 'error' ? 'bg-red-700 text-white' : 'bg-[#523f31] text-white border border-[#b79f7b]';
+      const bg = type === 'error' ? 'bg-[#b91c1c] text-white' : 'bg-[#523f31] text-white border border-[#b79f7b]';
       el.className = `${bg} px-4 py-2.5 rounded-2xl shadow-xl text-xs font-bold flex items-center gap-2 animate-fade`;
       el.innerHTML = `<span>${type === 'error' ? '✕' : '✓'}</span><span>${msg}</span>`;
       box.appendChild(el);
@@ -1072,10 +1295,10 @@
         ? state.products.find(p => p.sku === prodOrSku)
         : prodOrSku;
       if (prod && prod.photo) {
-        return `<img src="${prod.photo}" alt="${prod.sku}" class="${sizeClass} object-cover border border-[#c6bdae] bg-[#f7f4ef] shrink-0" />`;
+        return `<img src="${prod.photo}" alt="${prod.sku}" class="${sizeClass} object-cover border border-[#c6bdae] bg-[#f5f2ed] shrink-0" />`;
       }
       const label = prod ? prod.sku : (prodOrSku || 'AV');
-      return `<div class="${sizeClass} bg-[#e9e3d9] border border-[#c6bdae] flex items-center justify-center text-[10px] font-extrabold text-[#523f31] shrink-0">${label}</div>`;
+      return `<div class="${sizeClass} bg-[#e6dfd5] border border-[#c6bdae] flex items-center justify-center text-[10px] font-extrabold text-[#523f31] shrink-0">${label}</div>`;
     }
 
     // ==================== NAVIGATION ====================
@@ -1094,7 +1317,7 @@
           btn.querySelector('span').classList.remove('font-extrabold');
         }
       });
-      document.getElementById('main-viewport').scrollTop = 0;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
       renderAll();
     }
 
@@ -1131,7 +1354,7 @@
       return arr.filter(item => item.date && item.date.startsWith(p));
     }
 
-    // ==================== DASHBOARD RENDER ====================
+    // ==================== DASHBOARD & ÚLTIMAS VENDAS RENDER ====================
     function renderDashboard() {
       const sales = filterByPeriod(state.sales);
       const expenses = filterByPeriod(state.expenses);
@@ -1141,10 +1364,12 @@
       const grossProfit = totalSales - totalCostSold;
       const avgMargin = totalSales > 0 ? Math.round((grossProfit / totalSales) * 100) : 0;
 
-      const pendingSalesList = sales.filter(s => s.status === 'PENDENTE');
-      const pendingTotal = pendingSalesList.reduce((acc, s) => acc + Number(s.total || 0), 0);
+      const totalPiecesSold = sales.reduce((acc, s) => acc + s.items.reduce((a, i) => a + Number(i.qty || 0), 0), 0);
+      const ticketAvg = sales.length > 0 ? totalSales / sales.length : 0;
 
-      const investPieces = expenses.filter(e => e.type === 'PECAS').reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const piecePurchases = expenses.filter(e => e.type === 'PECAS');
+      const investPieces = piecePurchases.reduce((acc, e) => acc + Number(e.amount || 0), 0);
+      const investPiecesQty = piecePurchases.reduce((acc, e) => acc + Number(e.pieceQty || 0), 0);
       const opExpenses = expenses.filter(e => e.type === 'OPERACIONAL').reduce((acc, e) => acc + Number(e.amount || 0), 0);
 
       const totalOut = investPieces + opExpenses;
@@ -1168,12 +1393,13 @@
       document.getElementById('kpi-avg-margin').textContent = `${avgMargin}%`;
 
       document.getElementById('kpi-total-sales').textContent = `↑ ${formatBRL(totalSales)}`;
-      document.getElementById('kpi-sales-count').textContent = `${sales.length} venda(s)`;
+      document.getElementById('kpi-sales-count').textContent = `${sales.length} venda(s) confirmada(s)`;
 
-      document.getElementById('kpi-pending-sales').textContent = formatBRL(pendingTotal);
-      document.getElementById('kpi-pending-count').textContent = `${pendingSalesList.length} a receber`;
+      document.getElementById('kpi-ticket-avg').textContent = formatBRL(ticketAvg);
+      document.getElementById('kpi-pieces-sold').textContent = `${totalPiecesSold} peça(s) vendida(s)`;
 
       document.getElementById('kpi-invest-pieces').textContent = `↓ ${formatBRL(investPieces)}`;
+      document.getElementById('kpi-invest-pieces-qty').textContent = `${investPiecesQty} peça(s) adquirida(s)`;
       document.getElementById('kpi-op-expenses').textContent = `↓ ${formatBRL(opExpenses)}`;
 
       // Termômetro Entradas vs Saídas
@@ -1185,11 +1411,11 @@
 
       const ratioLabel = document.getElementById('ratio-label');
       if (totalSales >= totalOut) {
-        ratioLabel.className = 'text-[11px] font-bold text-emerald-700 tabular-nums';
-        ratioLabel.textContent = 'Entradas superam saídas';
+        ratioLabel.className = 'text-[11px] font-bold text-[#15803d] tabular-nums';
+        ratioLabel.textContent = 'Entrada (Vendas) supera saídas';
       } else {
-        ratioLabel.className = 'text-[11px] font-bold text-red-700 tabular-nums';
-        ratioLabel.textContent = 'Saídas acima das entradas';
+        ratioLabel.className = 'text-[11px] font-bold text-[#b91c1c] tabular-nums';
+        ratioLabel.textContent = 'Saídas acima da Entrada (Vendas)';
       }
 
       // Meta Mensal
@@ -1200,29 +1426,6 @@
       document.getElementById('goal-progress-bar').style.width = `${pct}%`;
       document.getElementById('goal-percent').textContent = `${pct}% atingido`;
       document.getElementById('goal-remaining').textContent = rem > 0 ? `Faltam ${formatBRL(rem)}` : 'Meta atingida!';
-
-      // Fiado Pendente
-      const pendBox = document.getElementById('pending-receivables-box');
-      const pendList = document.getElementById('pending-receivables-list');
-      if (pendingSalesList.length > 0) {
-        pendBox.classList.remove('hidden');
-        pendList.innerHTML = pendingSalesList.map(s => `
-          <div class="bg-white rounded-xl p-2.5 border border-amber-200 flex items-center justify-between gap-2">
-            <div class="min-w-0">
-              <p class="text-xs font-bold text-[#523f31] truncate">${s.client}</p>
-              <p class="text-[11px] text-[#856f56]">${formatDateBR(s.date)} • ${s.items.map(i => i.sku).join(', ')}</p>
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <span class="text-xs font-extrabold text-amber-800 tabular-nums">${formatBRL(s.total)}</span>
-              <button onclick="markSalePaid('${s.id}')" class="px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white text-[10px] font-bold active:scale-95">
-                ✓ Receber
-              </button>
-            </div>
-          </div>
-        `).join('');
-      } else {
-        pendBox.classList.add('hidden');
-      }
 
       // Estoque Baixo
       const lowItems = state.products.filter(p => Number(p.qty) <= 2);
@@ -1235,11 +1438,11 @@
         navBadge.classList.remove('hidden');
         navBadge.textContent = lowItems.length;
         lowList.innerHTML = lowItems.map(p => `
-          <div onclick="openProductSheet('${p.id}')" class="shrink-0 bg-white rounded-xl p-2 border border-red-200 flex items-center gap-2 cursor-pointer">
+          <div onclick="openProductSheet('${p.id}')" class="shrink-0 bg-white rounded-xl p-2 border border-red-200 flex items-center gap-2 cursor-pointer active:scale-95">
             ${renderThumb(p, 'w-10 h-10 rounded-lg')}
             <div>
               <span class="text-[10px] font-extrabold text-[#523f31] block">${p.sku}</span>
-              <span class="text-[11px] font-bold text-red-700">${p.qty} unid.</span>
+              <span class="text-[11px] font-bold text-[#b91c1c]">${p.qty} unid.</span>
             </div>
           </div>
         `).join('');
@@ -1248,32 +1451,45 @@
         navBadge.classList.add('hidden');
       }
 
-      // Últimas Vendas
+      // Últimas Vendas (Interativas: clique no nome da cliente ou card abre detalhes)
+      const query = (document.getElementById('sales-history-search')?.value || '').toLowerCase().trim();
+      const filteredSales = sales.filter(s => {
+        if (!query) return true;
+        const matchClient = s.client.toLowerCase().includes(query);
+        const matchItems = s.items.some(i => i.sku.toLowerCase().includes(query) || i.name.toLowerCase().includes(query));
+        return matchClient || matchItems;
+      });
+
       const recentEl = document.getElementById('recent-sales-list');
-      if (sales.length === 0) {
-        recentEl.innerHTML = `<p class="text-xs text-[#856f56] text-center py-4">Nenhuma venda registrada neste período.</p>`;
+      if (filteredSales.length === 0) {
+        recentEl.innerHTML = `<p class="text-xs text-[#856f56] text-center py-4">Nenhuma venda encontrada neste filtro.</p>`;
       } else {
-        recentEl.innerHTML = sales.slice(0, 6).map(s => {
+        recentEl.innerHTML = filteredSales.map(s => {
           const profit = Number(s.total) - Number(s.costTotal || 0);
-          const isPaid = s.status === 'PAGO';
           const firstItem = s.items[0];
           return `
-            <div class="p-3 rounded-2xl bg-[#f7f4ef] border border-[#c6bdae]/60 flex items-center justify-between gap-2.5">
+            <div onclick="openSaleDetailModal('${s.id}')" class="p-3 rounded-2xl bg-[#f5f2ed] hover:bg-[#ede7dd] border border-[#c6bdae]/70 flex items-center justify-between gap-2.5 cursor-pointer active:scale-[0.99] transition">
               <div class="flex items-center gap-2.5 min-w-0">
                 ${renderThumb(firstItem ? firstItem.sku : '', 'w-11 h-11 rounded-xl')}
                 <div class="min-w-0">
                   <div class="flex items-center gap-1.5">
-                    <p class="text-xs font-extrabold text-[#523f31] truncate">${s.client}</p>
-                    <span class="px-1.5 py-0.5 rounded text-[9px] font-bold ${isPaid ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}">
-                      ${isPaid ? 'Pago' : 'Fiado'}
+                    <button type="button" onclick="event.stopPropagation(); openSaleDetailModal('${s.id}')" class="text-xs font-extrabold text-[#523f31] underline decoration-[#b79f7b] decoration-2 underline-offset-2 truncate text-left">
+                      ${s.client}
+                    </button>
+                    <span class="px-1.5 py-0.5 rounded bg-emerald-100 text-[#15803d] text-[9px] font-bold shrink-0">
+                      ${s.payment}
                     </span>
                   </div>
-                  <p class="text-[11px] text-[#856f56] truncate">${formatDateBR(s.date)} • ${s.items.map(i => `${i.qty}x ${i.sku}`).join(', ')}</p>
+                  <p class="text-[11px] text-[#856f56] truncate mt-0.5">${formatDateBR(s.date)} • ${s.items.map(i => `${i.qty}x ${i.sku}`).join(', ')}</p>
+                  ${s.phone ? `<p class="text-[10px] text-[#856f56]/90 truncate">${s.phone}</p>` : ''}
                 </div>
               </div>
-              <div class="text-right shrink-0">
-                <p class="text-xs font-extrabold text-emerald-700 tabular-nums">↑ ${formatBRL(s.total)}</p>
-                <p class="text-[10px] font-bold text-emerald-700/80 tabular-nums">Lucro +${formatBRL(profit)}</p>
+              <div class="text-right shrink-0 flex items-center gap-1.5">
+                <div>
+                  <p class="text-xs font-extrabold text-[#15803d] tabular-nums">↑ ${formatBRL(s.total)}</p>
+                  <p class="text-[10px] font-bold text-[#15803d]/80 tabular-nums">+${formatBRL(profit)}</p>
+                </div>
+                <svg class="w-4 h-4 text-[#856f56]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
               </div>
             </div>
           `;
@@ -1281,15 +1497,115 @@
       }
     }
 
-    function markSalePaid(saleId) {
-      const sale = state.sales.find(s => s.id === saleId);
-      if (sale) {
-        sale.status = 'PAGO';
-        sale.payment = 'Pix (Quitado)';
-        saveState();
-        renderAll();
-        showToast(`Pagamento de ${sale.client} confirmado!`);
-      }
+    // ==================== MODAL DE DETALHES DA VENDA ====================
+    function openSaleDetailModal(saleId) {
+      const s = state.sales.find(item => item.id === saleId);
+      if (!s) return;
+
+      const profit = Number(s.total) - Number(s.costTotal || 0);
+      const cleanPhone = (s.phone || '').replace(/\D/g, '');
+      const waLink = cleanPhone
+        ? `https://wa.me/55${cleanPhone}?text=${encodeURIComponent(`Olá ${s.client}! Aqui é da avina semijoias ✨ Passando para agradecer pelo seu pedido ${s.orderCode || ''}!`)}`
+        : '';
+
+      document.getElementById('detail-sale-id').textContent = `${s.orderCode || 'PEDIDO'} • ${formatDateBR(s.date)}`;
+      document.getElementById('detail-sale-client').textContent = s.client;
+
+      document.getElementById('detail-sale-body').innerHTML = `
+        <!-- Dados de Contato e Endereço -->
+        <div class="bg-white rounded-2xl p-3.5 border border-[#c6bdae] space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <div>
+              <span class="text-[10px] font-bold uppercase tracking-wider text-[#856f56] block">WhatsApp / Telefone</span>
+              <span class="text-xs font-extrabold text-[#523f31] tabular-nums">${s.phone || 'Não informado'}</span>
+            </div>
+            ${waLink ? `
+              <a href="${waLink}" target="_blank" rel="noopener noreferrer" class="px-3 py-1.5 rounded-xl bg-[#15803d] text-white text-[11px] font-bold flex items-center gap-1.5 shadow-xs active:scale-95">
+                <span>Chamar no WhatsApp</span>
+              </a>
+            ` : ''}
+          </div>
+
+          <div class="pt-2 border-t border-[#f5f2ed]">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#856f56] block">Endereço de Entrega</span>
+            <p class="text-xs font-semibold text-[#523f31] mt-0.5">${s.address || 'Retirada / Não informado'}</p>
+          </div>
+
+          <div class="pt-2 border-t border-[#f5f2ed] flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-[#856f56]">Forma de Pagamento</span>
+            <span class="px-2.5 py-0.5 rounded-lg bg-emerald-100 text-[#15803d] text-xs font-extrabold">${s.payment}</span>
+          </div>
+        </div>
+
+        <!-- Lista Detalhada de Peças Vendidas -->
+        <div class="bg-white rounded-2xl p-3.5 border border-[#c6bdae] space-y-2.5">
+          <span class="text-[10px] font-bold uppercase tracking-wider text-[#856f56] block">Peças Adquiridas (${s.items.length})</span>
+          <div class="space-y-2">
+            ${s.items.map(i => `
+              <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-[#f5f2ed]">
+                <div class="flex items-center gap-2.5 min-w-0">
+                  ${renderThumb(i.sku, 'w-11 h-11 rounded-xl')}
+                  <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                      <span class="px-1.5 py-0.5 rounded bg-[#523f31] text-[#b79f7b] text-[10px] font-extrabold">${i.sku}</span>
+                      ${platingBadgeHTML(i.plating)}
+                    </div>
+                    <p class="text-xs font-bold text-[#523f31] truncate mt-0.5">${i.name}</p>
+                    <p class="text-[11px] text-[#856f56] tabular-nums">${i.qty}x ${formatBRL(i.price)}</p>
+                  </div>
+                </div>
+                <span class="text-xs font-extrabold text-[#523f31] tabular-nums shrink-0">${formatBRL(i.qty * i.price)}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- Totais e Lucro -->
+        <div class="bg-emerald-50 rounded-2xl p-3.5 border border-emerald-200 space-y-1.5">
+          <div class="flex justify-between text-xs text-emerald-900">
+            <span>Subtotal das Peças:</span>
+            <span class="font-bold tabular-nums">${formatBRL(s.subtotal || s.total)}</span>
+          </div>
+          ${Number(s.discount || 0) > 0 ? `
+            <div class="flex justify-between text-xs text-[#b91c1c]">
+              <span>Desconto Concedido:</span>
+              <span class="font-bold tabular-nums">- ${formatBRL(s.discount)}</span>
+            </div>
+          ` : ''}
+          <div class="pt-1.5 border-t border-emerald-200 flex items-center justify-between">
+            <div>
+              <span class="text-[10px] font-bold uppercase text-emerald-900 block">Total Pago</span>
+              <span class="text-lg font-extrabold text-[#15803d] tabular-nums">${formatBRL(s.total)}</span>
+            </div>
+            <div class="text-right">
+              <span class="text-[10px] font-bold uppercase text-emerald-900 block">Lucro Líquido</span>
+              <span class="text-sm font-extrabold text-[#15803d] tabular-nums">↑ ${formatBRL(profit)}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Estornar / Excluir Venda -->
+        <button type="button" onclick="deleteSaleAndRestoreStock('${s.id}')" class="w-full py-2.5 rounded-2xl bg-red-50 border border-red-200 text-[#b91c1c] text-xs font-bold active:scale-98">
+          Estornar Venda e Devolver Peças ao Estoque
+        </button>
+      `;
+
+      openSheet('modal-sale-detail');
+    }
+
+    function deleteSaleAndRestoreStock(saleId) {
+      const idx = state.sales.findIndex(s => s.id === saleId);
+      if (idx === -1) return;
+      const sale = state.sales[idx];
+      sale.items.forEach(item => {
+        const prod = state.products.find(p => p.id === item.productId || p.sku === item.sku);
+        if (prod) prod.qty = Number(prod.qty) + Number(item.qty);
+      });
+      state.sales.splice(idx, 1);
+      saveState();
+      closeSheet('modal-sale-detail');
+      renderAll();
+      showToast('Venda estornada e peças devolvidas ao estoque!');
     }
 
     function openGoalSheet() {
@@ -1308,25 +1624,37 @@
       }
     }
 
-    // ==================== ESTOQUE RENDER & ACTIONS ====================
+    // ==================== ESTOQUE RENDER (SEM BOTÕES +/-) ====================
     function renderStock() {
       const categories = ['ALL', 'Brinco', 'Colar', 'Choker', 'Anel', 'Pulseira', 'Conjunto'];
-      const pillsEl = document.getElementById('stock-category-pills');
-      pillsEl.innerHTML = categories.map(cat => {
+      document.getElementById('stock-category-pills').innerHTML = categories.map(cat => {
         const active = stockCategoryFilter === cat;
-        const label = cat === 'ALL' ? 'Todos' : cat;
         return `
           <button onclick="setStockCategory('${cat}')" class="px-3.5 py-1.5 rounded-full text-xs font-bold shrink-0 transition ${
             active ? 'bg-[#523f31] text-white shadow-xs' : 'bg-white text-[#856f56] border border-[#c6bdae]'
-          }">${label}</button>
+          }">${cat === 'ALL' ? 'Todos' : cat}</button>
+        `;
+      }).join('');
+
+      const platings = ['ALL', 'Ouro 18k', 'Prata 925', 'Ródio Branco'];
+      document.getElementById('stock-plating-pills').innerHTML = platings.map(pl => {
+        const active = stockPlatingFilter === pl;
+        return `
+          <button onclick="setStockPlating('${pl}')" class="px-2.5 py-1 rounded-xl text-[11px] font-bold shrink-0 transition ${
+            active ? 'bg-[#856f56] text-white' : 'bg-white text-[#523f31] border border-[#c6bdae]'
+          }">${pl === 'ALL' ? 'Todos' : pl}</button>
         `;
       }).join('');
 
       const q = (document.getElementById('stock-search').value || '').toLowerCase().trim();
       const filtered = state.products.filter(p => {
         const matchCat = stockCategoryFilter === 'ALL' || p.category === stockCategoryFilter;
-        const matchText = !q || p.sku.toLowerCase().includes(q) || p.name.toLowerCase().includes(q);
-        return matchCat && matchText;
+        const matchPlat = stockPlatingFilter === 'ALL' || p.plating === stockPlatingFilter;
+        const matchText = !q ||
+          p.sku.toLowerCase().includes(q) ||
+          p.name.toLowerCase().includes(q) ||
+          (p.plating || '').toLowerCase().includes(q);
+        return matchCat && matchPlat && matchText;
       });
 
       const totalUnits = filtered.reduce((acc, p) => acc + Number(p.qty || 0), 0);
@@ -1347,30 +1675,33 @@
           <div class="bg-white rounded-2xl p-3.5 border ${isLow ? 'border-red-300' : 'border-[#c6bdae]/80'} shadow-xs space-y-3">
             <div class="flex items-start gap-3">
               <!-- Foto Clicável com Zoom -->
-              <div onclick="openPhotoZoom('${p.id}')" class="relative cursor-pointer shrink-0 group">
+              <div onclick="openPhotoZoom('${p.id}')" class="relative cursor-pointer shrink-0">
                 ${renderThumb(p, 'w-16 h-16 rounded-2xl')}
                 <span class="absolute bottom-1 right-1 px-1.5 py-0.5 rounded-md bg-[#523f31]/85 text-white text-[9px] font-bold">Zoom</span>
               </div>
 
               <div class="flex-1 min-w-0">
-                <div class="flex items-center justify-between gap-1">
-                  <div class="flex items-center gap-1.5">
+                <div class="flex items-center justify-between gap-1 flex-wrap">
+                  <div class="flex items-center gap-1.5 flex-wrap">
                     <span class="px-2 py-0.5 rounded-lg bg-[#523f31] text-[#b79f7b] text-[11px] font-extrabold">${p.sku}</span>
-                    <span class="text-[11px] font-semibold text-[#856f56]">${p.category}</span>
+                    ${platingBadgeHTML(p.plating)}
                   </div>
-                  <button onclick="openProductSheet('${p.id}')" class="text-[11px] font-bold text-[#856f56] underline">Editar</button>
+                  <button onclick="openProductSheet('${p.id}')" class="px-2.5 py-1 rounded-lg bg-[#f5f2ed] border border-[#c6bdae] text-[11px] font-bold text-[#523f31] active:scale-95">
+                    Editar
+                  </button>
                 </div>
 
                 <h4 class="text-sm font-bold text-[#523f31] mt-1 leading-snug">${p.name}</h4>
-                <p class="text-[11px] text-[#856f56] mt-0.5">Forn: ${p.supplier || 'Não informado'}</p>
+                <p class="text-[11px] text-[#856f56] mt-0.5">${p.category} • Forn: ${p.supplier || 'Não informado'}</p>
               </div>
             </div>
 
-            <div class="pt-2.5 border-t border-[#f7f4ef] flex items-center justify-between gap-2">
+            <!-- Rodapé Financeiro e Quantidade Somente Leitura (Sem +/- para evitar cliques acidentais) -->
+            <div class="pt-2.5 border-t border-[#f5f2ed] flex items-center justify-between gap-2">
               <div class="flex items-center gap-3 text-xs tabular-nums">
                 <div>
                   <span class="text-[10px] text-[#856f56] block">Custo</span>
-                  <span class="font-bold text-red-700">${formatBRL(p.cost)}</span>
+                  <span class="font-bold text-[#b91c1c]">${formatBRL(p.cost)}</span>
                 </div>
                 <div>
                   <span class="text-[10px] text-[#856f56] block">Venda</span>
@@ -1378,15 +1709,14 @@
                 </div>
                 <div>
                   <span class="text-[10px] text-[#856f56] block">Lucro (${marginPct}%)</span>
-                  <span class="font-extrabold text-emerald-700">+${formatBRL(profitUnit)}</span>
+                  <span class="font-extrabold text-[#15803d]">+${formatBRL(profitUnit)}</span>
                 </div>
               </div>
 
-              <!-- Ajuste Rápido de Quantidade -->
-              <div class="flex items-center gap-1.5 bg-[#f7f4ef] p-1 rounded-xl border border-[#c6bdae]">
-                <button onclick="adjustStock('${p.id}', -1)" class="w-7 h-7 rounded-lg bg-white text-[#523f31] font-extrabold text-sm shadow-2xs active:scale-90">−</button>
-                <span class="min-w-[28px] text-center text-xs font-extrabold tabular-nums ${isLow ? 'text-red-700' : 'text-[#523f31]'}">${p.qty}</span>
-                <button onclick="adjustStock('${p.id}', 1)" class="w-7 h-7 rounded-lg bg-[#523f31] text-white font-extrabold text-sm shadow-2xs active:scale-90">+</button>
+              <!-- Indicador Protegido de Saldo em Estoque -->
+              <div class="px-3 py-1.5 rounded-xl border ${isLow ? 'bg-red-50 border-red-200 text-[#b91c1c]' : 'bg-[#f5f2ed] border-[#c6bdae] text-[#523f31]'} text-right shrink-0">
+                <span class="text-[9px] font-bold uppercase block opacity-80">Disponível</span>
+                <span class="text-xs font-extrabold tabular-nums">${p.qty} unid.</span>
               </div>
             </div>
           </div>
@@ -1399,19 +1729,17 @@
       renderStock();
     }
 
-    function adjustStock(id, delta) {
-      const p = state.products.find(item => item.id === id);
-      if (!p) return;
-      p.qty = Math.max(0, Number(p.qty) + delta);
-      saveState();
-      renderAll();
+    function setStockPlating(pl) {
+      stockPlatingFilter = pl;
+      renderStock();
     }
 
     function openPhotoZoom(prodId) {
       const p = state.products.find(item => item.id === prodId);
       if (!p) return;
-      document.getElementById('zoom-photo-img').src = p.photo || createStudioJewelryPhoto('hoops', p.sku);
+      document.getElementById('zoom-photo-img').src = p.photo || createStudioJewelryPhoto('hoops', p.sku, p.plating);
       document.getElementById('zoom-photo-sku').textContent = p.sku;
+      document.getElementById('zoom-photo-plating').textContent = p.plating || 'Ouro 18k';
       document.getElementById('zoom-photo-name').textContent = p.name;
       document.getElementById('zoom-photo-price').textContent = formatBRL(p.price);
       openSheet('modal-photo-zoom');
@@ -1446,16 +1774,18 @@
       document.getElementById('prod-cost').value = '';
       document.getElementById('prod-price').value = '';
       document.getElementById('prod-supplier').value = '';
+      document.getElementById('prod-plating').value = 'Ouro 18k';
       document.getElementById('prod-photo-file').value = '';
       currentProductPhoto = '';
 
       if (prodId) {
         const p = state.products.find(item => item.id === prodId);
         if (p) {
-          document.getElementById('product-sheet-title').textContent = `Editar ${p.sku}`;
+          document.getElementById('product-sheet-title').textContent = `Editar Peça • ${p.sku}`;
           document.getElementById('prod-id').value = p.id;
           document.getElementById('prod-category').value = p.category;
           document.getElementById('prod-sku').value = p.sku;
+          document.getElementById('prod-plating').value = p.plating || 'Ouro 18k';
           document.getElementById('prod-name').value = p.name;
           document.getElementById('prod-qty').value = p.qty;
           document.getElementById('prod-cost').value = p.cost;
@@ -1532,6 +1862,7 @@
       const id = document.getElementById('prod-id').value;
       const category = document.getElementById('prod-category').value;
       const sku = document.getElementById('prod-sku').value.trim().toUpperCase();
+      const plating = document.getElementById('prod-plating').value;
       const name = document.getElementById('prod-name').value.trim();
       const qty = parseInt(document.getElementById('prod-qty').value, 10) || 0;
       const cost = parseFloat(document.getElementById('prod-cost').value) || 0;
@@ -1540,20 +1871,22 @@
 
       const photoToSave = currentProductPhoto || createStudioJewelryPhoto(
         category === 'Colar' ? 'necklace' : category === 'Choker' ? 'choker' : category === 'Anel' ? 'ring' : category === 'Pulseira' ? 'bracelet' : category === 'Conjunto' ? 'set' : 'hoops',
-        sku
+        sku,
+        plating
       );
 
       if (id) {
         const idx = state.products.findIndex(p => p.id === id);
         if (idx !== -1) {
-          state.products[idx] = { id, category, sku, name, qty, cost, price, supplier, photo: photoToSave };
+          state.products[idx] = { id, category, sku, plating, name, qty, cost, price, supplier, photo: photoToSave };
         }
-        showToast(`${sku} atualizado!`);
+        showToast(`${sku} atualizado com sucesso!`);
       } else {
         state.products.unshift({
           id: 'p_' + Date.now(),
           category,
           sku,
+          plating,
           name,
           qty,
           cost,
@@ -1561,7 +1894,7 @@
           supplier,
           photo: photoToSave
         });
-        showToast(`${sku} cadastrado com sucesso!`);
+        showToast(`${sku} cadastrado no estoque!`);
       }
 
       saveState();
@@ -1569,68 +1902,75 @@
       renderAll();
     }
 
-    // ==================== PDV / NOVA VENDA ====================
+    // ==================== PDV APRIMORADO / NOVA VENDA ====================
     function openSaleSheet() {
       currentSaleCart = [];
       document.getElementById('sale-client').value = '';
+      document.getElementById('sale-phone').value = '';
+      document.getElementById('sale-address').value = '';
       document.getElementById('sale-date').value = new Date().toISOString().split('T')[0];
       document.getElementById('sale-payment').value = 'Pix';
-      document.getElementById('sale-qty-input').value = 1;
+      document.getElementById('sale-discount').value = 0;
+      document.getElementById('sale-quick-search').value = '';
 
-      const sel = document.getElementById('sale-product-select');
-      const available = state.products.filter(p => Number(p.qty) > 0);
-      if (available.length === 0) {
-        sel.innerHTML = `<option value="">Sem peças disponíveis no estoque</option>`;
-      } else {
-        sel.innerHTML = available.map(p =>
-          `<option value="${p.id}">[${p.sku}] ${p.name} • ${formatBRL(p.price)} (${p.qty} un.)</option>`
-        ).join('');
-      }
-
-      previewSaleSelectedProduct();
+      renderSaleCatalogPicker();
       renderSaleCart();
       openSheet('sheet-sale');
     }
 
-    function previewSaleSelectedProduct() {
-      const id = document.getElementById('sale-product-select').value;
-      const box = document.getElementById('sale-selected-preview');
-      const p = state.products.find(item => item.id === id);
-      if (!p) {
-        box.classList.add('hidden');
+    function renderSaleCatalogPicker() {
+      const q = (document.getElementById('sale-quick-search').value || '').toLowerCase().trim();
+      const available = state.products.filter(p => Number(p.qty) > 0 && (
+        !q || p.sku.toLowerCase().includes(q) || p.name.toLowerCase().includes(q) || (p.plating || '').toLowerCase().includes(q)
+      ));
+
+      document.getElementById('sale-catalog-count').textContent = `${available.length} disponível(is)`;
+      const pickerEl = document.getElementById('sale-visual-picker');
+
+      if (available.length === 0) {
+        pickerEl.innerHTML = `<p class="text-xs text-[#856f56] py-2">Nenhuma peça disponível encontrada.</p>`;
         return;
       }
-      box.classList.remove('hidden');
-      box.innerHTML = `
-        ${renderThumb(p, 'w-11 h-11 rounded-xl')}
-        <div class="min-w-0 flex-1">
-          <p class="text-xs font-extrabold text-[#523f31] truncate">${p.sku} • ${p.name}</p>
-          <p class="text-[11px] font-bold text-emerald-700">${formatBRL(p.price)} <span class="text-[#856f56] font-normal">(${p.qty} em estoque)</span></p>
-        </div>
-      `;
+
+      pickerEl.innerHTML = available.map(p => `
+        <button type="button" onclick="addProductToCartById('${p.id}')" class="shrink-0 w-36 bg-[#f5f2ed] hover:bg-[#ebe4d8] border border-[#c6bdae] rounded-2xl p-2 text-left transition active:scale-95">
+          <div class="flex items-center gap-2">
+            ${renderThumb(p, 'w-11 h-11 rounded-xl')}
+            <div class="min-w-0">
+              <span class="px-1.5 py-0.5 rounded bg-[#523f31] text-[#b79f7b] text-[10px] font-extrabold">${p.sku}</span>
+              <span class="block text-[10px] font-bold text-[#856f56] mt-0.5">${p.qty} un.</span>
+            </div>
+          </div>
+          <p class="text-[11px] font-bold text-[#523f31] truncate mt-1.5">${p.name}</p>
+          <div class="flex items-center justify-between mt-1">
+            <span class="text-xs font-extrabold text-[#15803d] tabular-nums">${formatBRL(p.price)}</span>
+            <span class="w-5 h-5 rounded-full bg-[#523f31] text-white text-xs font-bold flex items-center justify-center">+</span>
+          </div>
+        </button>
+      `).join('');
     }
 
-    function addSaleItem() {
-      const id = document.getElementById('sale-product-select').value;
-      const qty = parseInt(document.getElementById('sale-qty-input').value, 10) || 1;
-      const p = state.products.find(item => item.id === id);
+    function addProductToCartById(prodId) {
+      const p = state.products.find(item => item.id === prodId);
       if (!p) return;
 
-      const existing = currentSaleCart.find(i => i.productId === id);
+      const existing = currentSaleCart.find(i => i.productId === prodId);
       const alreadyQty = existing ? existing.qty : 0;
-      if (alreadyQty + qty > Number(p.qty)) {
-        showToast(`Estoque insuficiente! Máximo ${p.qty} un.`, 'error');
+      if (alreadyQty + 1 > Number(p.qty)) {
+        showToast(`Limite do estoque atingido (${p.qty} un.)`, 'error');
         return;
       }
 
       if (existing) {
-        existing.qty += qty;
+        existing.qty += 1;
       } else {
         currentSaleCart.push({
           productId: p.id,
           sku: p.sku,
           name: p.name,
-          qty,
+          category: p.category,
+          plating: p.plating || 'Ouro 18k',
+          qty: 1,
           price: Number(p.price),
           cost: Number(p.cost)
         });
@@ -1638,50 +1978,79 @@
       renderSaleCart();
     }
 
-    function removeSaleItem(idx) {
-      currentSaleCart.splice(idx, 1);
+    function updateCartItemQty(idx, delta) {
+      const item = currentSaleCart[idx];
+      if (!item) return;
+      const p = state.products.find(prod => prod.id === item.productId);
+      const maxStock = p ? Number(p.qty) : 99;
+
+      const nextQty = item.qty + delta;
+      if (nextQty <= 0) {
+        currentSaleCart.splice(idx, 1);
+      } else if (nextQty > maxStock) {
+        showToast(`Estoque máximo: ${maxStock} un.`, 'error');
+        return;
+      } else {
+        item.qty = nextQty;
+      }
       renderSaleCart();
     }
 
     function renderSaleCart() {
       const listEl = document.getElementById('sale-cart-list');
       if (currentSaleCart.length === 0) {
-        listEl.innerHTML = `<p class="text-[11px] text-[#856f56] text-center py-2">Nenhuma peça adicionada ainda.</p>`;
+        listEl.innerHTML = `<p class="text-[11px] text-[#856f56] text-center py-2.5 bg-[#f5f2ed] rounded-xl">Toque nas peças acima para adicionar ao pedido.</p>`;
       } else {
         listEl.innerHTML = currentSaleCart.map((item, i) => `
-          <div class="flex items-center justify-between gap-2 bg-[#f7f4ef] px-2.5 py-2 rounded-xl border border-[#c6bdae]/60">
+          <div class="flex items-center justify-between gap-2 bg-[#f5f2ed] px-2.5 py-2 rounded-xl border border-[#c6bdae]/70">
             <div class="flex items-center gap-2 min-w-0">
               ${renderThumb(item.sku, 'w-9 h-9 rounded-lg')}
               <div class="min-w-0">
-                <p class="text-xs font-bold text-[#523f31] truncate">${item.qty}x ${item.sku} • ${item.name}</p>
-                <p class="text-[11px] font-bold text-emerald-700 tabular-nums">${formatBRL(item.qty * item.price)}</p>
+                <p class="text-xs font-bold text-[#523f31] truncate">${item.sku} • ${item.name}</p>
+                <p class="text-[11px] font-extrabold text-[#15803d] tabular-nums">${formatBRL(item.qty * item.price)}</p>
               </div>
             </div>
-            <button type="button" onclick="removeSaleItem(${i})" class="w-6 h-6 rounded-lg bg-red-100 text-red-700 text-xs font-bold shrink-0">✕</button>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <button type="button" onclick="updateCartItemQty(${i}, -1)" class="w-6 h-6 rounded-lg bg-white border border-[#c6bdae] text-[#523f31] font-extrabold text-xs">−</button>
+              <span class="w-5 text-center text-xs font-extrabold tabular-nums">${item.qty}</span>
+              <button type="button" onclick="updateCartItemQty(${i}, 1)" class="w-6 h-6 rounded-lg bg-[#523f31] text-white font-extrabold text-xs">+</button>
+            </div>
           </div>
         `).join('');
       }
+      renderSaleTotals();
+    }
 
-      const total = currentSaleCart.reduce((acc, i) => acc + (i.qty * i.price), 0);
+    function renderSaleTotals() {
+      const subtotal = currentSaleCart.reduce((acc, i) => acc + (i.qty * i.price), 0);
       const costTotal = currentSaleCart.reduce((acc, i) => acc + (i.qty * i.cost), 0);
+      const discount = Math.min(subtotal, Math.max(0, parseFloat(document.getElementById('sale-discount').value) || 0));
+      const total = Math.max(0, subtotal - discount);
+      const profit = total - costTotal;
+
+      document.getElementById('sale-subtotal-display').textContent = formatBRL(subtotal);
+      document.getElementById('sale-discount-display').textContent = `- ${formatBRL(discount)}`;
       document.getElementById('sale-total-display').textContent = formatBRL(total);
-      document.getElementById('sale-profit-display').textContent = `↑ ${formatBRL(total - costTotal)}`;
+      document.getElementById('sale-profit-display').textContent = `↑ ${formatBRL(profit)}`;
     }
 
     function submitSale(e) {
       e.preventDefault();
       if (currentSaleCart.length === 0) {
-        showToast('Adicione pelo menos 1 peça à venda.', 'error');
+        showToast('Selecione pelo menos 1 peça para vender.', 'error');
         return;
       }
 
       const client = document.getElementById('sale-client').value.trim();
+      const phone = document.getElementById('sale-phone').value.trim();
+      const address = document.getElementById('sale-address').value.trim();
       const date = document.getElementById('sale-date').value;
       const payment = document.getElementById('sale-payment').value;
-      const status = payment.includes('Fiado') ? 'PENDENTE' : 'PAGO';
 
-      const total = currentSaleCart.reduce((acc, i) => acc + (i.qty * i.price), 0);
+      const subtotal = currentSaleCart.reduce((acc, i) => acc + (i.qty * i.price), 0);
       const costTotal = currentSaleCart.reduce((acc, i) => acc + (i.qty * i.cost), 0);
+      const discount = Math.min(subtotal, Math.max(0, parseFloat(document.getElementById('sale-discount').value) || 0));
+      const total = Math.max(0, subtotal - discount);
 
       // Baixa automática no estoque
       currentSaleCart.forEach(item => {
@@ -1691,13 +2060,18 @@
         }
       });
 
+      const nextOrderNum = 1001 + state.sales.length;
       state.sales.unshift({
         id: 's_' + Date.now(),
+        orderCode: `AV-${nextOrderNum}`,
         client,
+        phone,
+        address,
         date,
         payment,
-        status,
         items: [...currentSaleCart],
+        subtotal,
+        discount,
         total,
         costTotal
       });
@@ -1705,10 +2079,10 @@
       saveState();
       closeSheet('sheet-sale');
       renderAll();
-      showToast('Venda registrada e estoque atualizado!');
+      showToast('Venda confirmada e estoque atualizado!');
     }
 
-    // ==================== GASTOS & FORNECEDORES ====================
+    // ==================== GASTOS & FORNECEDORES (COM QTD DE PEÇAS E BANHO) ====================
     function setExpenseFilter(tab) {
       expenseTypeFilter = tab;
       ['ALL', 'PECAS', 'OPERACIONAL', 'FORNECEDORES'].forEach(t => {
@@ -1721,17 +2095,34 @@
           btn.classList.add('text-[#523f31]');
         }
       });
-      document.getElementById('expense-category-bar').classList.toggle('hidden', tab === 'FORNECEDORES');
+      document.getElementById('expense-filters-bar').classList.toggle('hidden', tab === 'FORNECEDORES');
       renderExpenses();
     }
 
     function openExpenseSheet() {
+      document.getElementById('exp-type').value = 'PECAS';
       document.getElementById('exp-date').value = new Date().toISOString().split('T')[0];
       document.getElementById('exp-supplier').value = '';
       document.getElementById('exp-amount').value = '';
+      document.getElementById('exp-piece-qty').value = 10;
+      document.getElementById('exp-plating').value = 'Ouro 18k';
       document.getElementById('exp-address').value = '';
       document.getElementById('exp-note').value = '';
+      toggleExpensePieceFields();
+      updateExpenseAvgCostPreview();
       openSheet('sheet-expense');
+    }
+
+    function toggleExpensePieceFields() {
+      const isPiece = document.getElementById('exp-type').value === 'PECAS';
+      document.getElementById('exp-piece-details-box').classList.toggle('hidden', !isPiece);
+    }
+
+    function updateExpenseAvgCostPreview() {
+      const qty = parseInt(document.getElementById('exp-piece-qty').value, 10) || 0;
+      const amount = parseFloat(document.getElementById('exp-amount').value) || 0;
+      const avg = qty > 0 ? amount / qty : 0;
+      document.getElementById('exp-avg-unit-cost').textContent = `${formatBRL(avg)} / un.`;
     }
 
     function submitExpense(e) {
@@ -1744,10 +2135,15 @@
       const address = document.getElementById('exp-address').value.trim();
       const note = document.getElementById('exp-note').value.trim();
 
+      const plating = type === 'PECAS' ? document.getElementById('exp-plating').value : '';
+      const pieceQty = type === 'PECAS' ? (parseInt(document.getElementById('exp-piece-qty').value, 10) || 1) : 0;
+
       state.expenses.unshift({
         id: 'e_' + Date.now(),
         type,
         category,
+        plating,
+        pieceQty,
         date,
         supplier,
         address,
@@ -1758,7 +2154,7 @@
       saveState();
       closeSheet('sheet-expense');
       renderAll();
-      showToast('Gasto registrado no fluxo de caixa!');
+      showToast('Saída registrada no fluxo de caixa!');
     }
 
     function renderExpenses() {
@@ -1770,10 +2166,11 @@
         expenses.forEach(e => {
           const key = e.supplier || 'Fornecedor Diverso';
           if (!map[key]) {
-            map[key] = { name: key, address: e.address || 'Endereço não cadastrado', total: 0, count: 0, categories: new Set() };
+            map[key] = { name: key, address: e.address || 'Endereço não cadastrado', total: 0, count: 0, pieces: 0, categories: new Set() };
           }
           map[key].total += Number(e.amount || 0);
           map[key].count += 1;
+          map[key].pieces += Number(e.pieceQty || 0);
           map[key].categories.add(e.category);
           if (e.address) map[key].address = e.address;
         });
@@ -1791,10 +2188,10 @@
                 <h4 class="text-sm font-extrabold text-[#523f31]">${sup.name}</h4>
                 <p class="text-[11px] text-[#856f56] mt-0.5">${sup.address}</p>
               </div>
-              <span class="text-xs font-extrabold text-red-700 tabular-nums shrink-0">${formatBRL(sup.total)}</span>
+              <span class="text-xs font-extrabold text-[#b91c1c] tabular-nums shrink-0">${formatBRL(sup.total)}</span>
             </div>
-            <div class="flex items-center justify-between pt-2 border-t border-[#f7f4ef] text-[11px]">
-              <span class="text-[#856f56]">${sup.count} compra(s)</span>
+            <div class="flex items-center justify-between pt-2 border-t border-[#f5f2ed] text-[11px]">
+              <span class="text-[#856f56]">${sup.count} compra(s) • <strong>${sup.pieces} peças</strong></span>
               <span class="font-bold text-[#523f31]">${Array.from(sup.categories).join(', ')}</span>
             </div>
           </div>
@@ -1803,10 +2200,13 @@
       }
 
       const pieceFilter = document.getElementById('expense-piece-filter').value;
+      const platingFilter = document.getElementById('expense-plating-filter').value;
+
       const filtered = expenses.filter(e => {
         const matchType = expenseTypeFilter === 'ALL' || e.type === expenseTypeFilter;
         const matchPiece = pieceFilter === 'ALL' || e.category === pieceFilter;
-        return matchType && matchPiece;
+        const matchPlating = platingFilter === 'ALL' || e.plating === platingFilter;
+        return matchType && matchPiece && matchPlating;
       });
 
       if (filtered.length === 0) {
@@ -1816,22 +2216,28 @@
 
       listEl.innerHTML = filtered.map(e => {
         const isPiece = e.type === 'PECAS';
+        const avgUnit = isPiece && Number(e.pieceQty) > 0 ? Number(e.amount) / Number(e.pieceQty) : 0;
+
         return `
           <div class="bg-white rounded-2xl p-3.5 border border-red-200/80 shadow-xs space-y-2">
             <div class="flex items-start justify-between gap-2">
               <div>
-                <div class="flex items-center gap-1.5">
-                  <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold ${isPiece ? 'bg-[#523f31] text-[#b79f7b]' : 'bg-red-100 text-red-800'}">
-                    ${isPiece ? 'Compra Peças' : 'Operacional'}
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  <span class="px-2 py-0.5 rounded-lg text-[10px] font-extrabold ${isPiece ? 'bg-[#523f31] text-[#b79f7b]' : 'bg-red-100 text-[#b91c1c]'}">
+                    ${isPiece ? 'Gasto com Peças' : 'Operacional'}
                   </span>
                   <span class="text-[11px] font-bold text-[#856f56]">${e.category}</span>
+                  ${isPiece && e.plating ? platingBadgeHTML(e.plating) : ''}
                 </div>
-                <h4 class="text-xs font-extrabold text-[#523f31] mt-1">${e.supplier}</h4>
+                <h4 class="text-xs font-extrabold text-[#523f31] mt-1.5">${e.supplier}</h4>
                 ${e.address ? `<p class="text-[10px] text-[#856f56]">${e.address}</p>` : ''}
               </div>
-              <span class="text-sm font-extrabold text-red-700 tabular-nums shrink-0">↓ ${formatBRL(e.amount)}</span>
+              <div class="text-right shrink-0">
+                <span class="text-sm font-extrabold text-[#b91c1c] tabular-nums block">↓ ${formatBRL(e.amount)}</span>
+                ${isPiece && Number(e.pieceQty) > 0 ? `<span class="text-[10px] font-bold text-[#523f31] tabular-nums">${e.pieceQty} un. (${formatBRL(avgUnit)}/un)</span>` : ''}
+              </div>
             </div>
-            <div class="flex items-center justify-between pt-2 border-t border-[#f7f4ef] text-[11px] text-[#856f56]">
+            <div class="flex items-center justify-between pt-2 border-t border-[#f5f2ed] text-[11px] text-[#856f56]">
               <span class="truncate max-w-[70%]">${e.note || 'Sem observação'}</span>
               <span>${formatDateBR(e.date)}</span>
             </div>
@@ -1840,9 +2246,201 @@
       }).join('');
     }
 
-    // ==================== BI RANKINGS & EXCEL (.XLSX) ====================
+    // ==================== AMBIENTE GRÁFICO (CHART.JS) & BI ====================
+    function destroyChartIfExists(key) {
+      if (chartInstances[key]) {
+        chartInstances[key].destroy();
+        delete chartInstances[key];
+      }
+    }
+
+    function renderCharts() {
+      if (typeof Chart === 'undefined' || activeTab !== 'excel') return;
+
+      Chart.defaults.font.family = "'Plus Jakarta Sans', sans-serif";
+      Chart.defaults.color = '#523f31';
+
+      // 1. Gráfico de Barras Comparativo Mês a Mês (Entradas vs Peças vs Operacional)
+      const monthMap = {};
+      state.sales.forEach(s => {
+        const ym = (s.date || '').slice(0, 7);
+        if (!ym) return;
+        if (!monthMap[ym]) monthMap[ym] = { inVal: 0, piecesVal: 0, opVal: 0 };
+        monthMap[ym].inVal += Number(s.total || 0);
+      });
+      state.expenses.forEach(e => {
+        const ym = (e.date || '').slice(0, 7);
+        if (!ym) return;
+        if (!monthMap[ym]) monthMap[ym] = { inVal: 0, piecesVal: 0, opVal: 0 };
+        if (e.type === 'PECAS') monthMap[ym].piecesVal += Number(e.amount || 0);
+        else monthMap[ym].opVal += Number(e.amount || 0);
+      });
+
+      const sortedMonths = Object.keys(monthMap).sort();
+      const monthNames = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
+      const monthLabels = sortedMonths.map(ym => {
+        const [y, m] = ym.split('-');
+        return `${monthNames[Number(m) - 1]}/${y.slice(2)}`;
+      });
+
+      destroyChartIfExists('cashflow');
+      const ctxCash = document.getElementById('chart-cashflow');
+      if (ctxCash) {
+        chartInstances.cashflow = new Chart(ctxCash, {
+          type: 'bar',
+          data: {
+            labels: monthLabels.length ? monthLabels : ['Atual'],
+            datasets: [
+              {
+                label: 'Entrada (Vendas)',
+                data: sortedMonths.map(m => monthMap[m].inVal),
+                backgroundColor: '#15803d',
+                borderRadius: 8
+              },
+              {
+                label: 'Gasto com Peças',
+                data: sortedMonths.map(m => monthMap[m].piecesVal),
+                backgroundColor: '#b91c1c',
+                borderRadius: 8
+              },
+              {
+                label: 'Gastos Gerais',
+                data: sortedMonths.map(m => monthMap[m].opVal),
+                backgroundColor: '#f87171',
+                borderRadius: 8
+              }
+            ]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } } },
+            scales: {
+              y: { beginAtZero: true, grid: { color: '#e6dfd5' }, ticks: { font: { size: 10 } } },
+              x: { grid: { display: false }, ticks: { font: { size: 10, weight: 'bold' } } }
+            }
+          }
+        });
+      }
+
+      // 2. Gráfico de Rosca: Faturamento por Categoria
+      const catRevenue = {};
+      state.sales.forEach(s => {
+        s.items.forEach(i => {
+          const prod = state.products.find(p => p.sku === i.sku);
+          const cat = i.category || (prod ? prod.category : 'Outros');
+          catRevenue[cat] = (catRevenue[cat] || 0) + (Number(i.qty) * Number(i.price));
+        });
+      });
+
+      destroyChartIfExists('categories');
+      const ctxCat = document.getElementById('chart-categories');
+      if (ctxCat) {
+        const catLabels = Object.keys(catRevenue);
+        chartInstances.categories = new Chart(ctxCat, {
+          type: 'doughnut',
+          data: {
+            labels: catLabels.length ? catLabels : ['Sem vendas'],
+            datasets: [{
+              data: catLabels.length ? Object.values(catRevenue) : [1],
+              backgroundColor: ['#523f31', '#15803d', '#b79f7b', '#856f56', '#c6bdae', '#3f6212'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '62%',
+            plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } } }
+          }
+        });
+      }
+
+      // 3. Gráfico por Tipo de Banho (Vendidas vs Estoque Atual)
+      const platings = ['Ouro 18k', 'Prata 925', 'Ródio Branco'];
+      const soldByPlating = { 'Ouro 18k': 0, 'Prata 925': 0, 'Ródio Branco': 0 };
+      const stockByPlating = { 'Ouro 18k': 0, 'Prata 925': 0, 'Ródio Branco': 0 };
+
+      state.sales.forEach(s => {
+        s.items.forEach(i => {
+          const prod = state.products.find(p => p.sku === i.sku);
+          const pl = i.plating || (prod ? prod.plating : 'Ouro 18k');
+          if (soldByPlating[pl] !== undefined) soldByPlating[pl] += Number(i.qty || 0);
+        });
+      });
+      state.products.forEach(p => {
+        if (stockByPlating[p.plating] !== undefined) stockByPlating[p.plating] += Number(p.qty || 0);
+      });
+
+      destroyChartIfExists('plating');
+      const ctxPlating = document.getElementById('chart-plating');
+      if (ctxPlating) {
+        chartInstances.plating = new Chart(ctxPlating, {
+          type: 'bar',
+          data: {
+            labels: platings,
+            datasets: [
+              {
+                label: 'Unid. Vendidas',
+                data: platings.map(pl => soldByPlating[pl]),
+                backgroundColor: '#15803d',
+                borderRadius: 6
+              },
+              {
+                label: 'Em Estoque',
+                data: platings.map(pl => stockByPlating[pl]),
+                backgroundColor: '#b79f7b',
+                borderRadius: 6
+              }
+            ]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } } },
+            scales: {
+              x: { beginAtZero: true, grid: { color: '#e6dfd5' }, ticks: { stepSize: 1, font: { size: 10 } } },
+              y: { grid: { display: false }, ticks: { font: { size: 10, weight: 'bold' } } }
+            }
+          }
+        });
+      }
+
+      // 4. Gráfico Formas de Pagamento
+      const payMap = {};
+      state.sales.forEach(s => {
+        payMap[s.payment] = (payMap[s.payment] || 0) + Number(s.total || 0);
+      });
+
+      destroyChartIfExists('payments');
+      const ctxPay = document.getElementById('chart-payments');
+      if (ctxPay) {
+        const payLabels = Object.keys(payMap);
+        chartInstances.payments = new Chart(ctxPay, {
+          type: 'doughnut',
+          data: {
+            labels: payLabels.length ? payLabels : ['Sem dados'],
+            datasets: [{
+              data: payLabels.length ? Object.values(payMap) : [1],
+              backgroundColor: ['#15803d', '#523f31', '#856f56', '#b79f7b'],
+              borderWidth: 2,
+              borderColor: '#ffffff'
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '58%',
+            plugins: { legend: { position: 'right', labels: { boxWidth: 10, font: { size: 10, weight: 'bold' } } } }
+          }
+        });
+      }
+    }
+
     function renderBI() {
-      // Ranking Peças Campeãs de Lucro
+      // Ranking Peças Mais Lucrativas
       const prodProfitMap = {};
       state.sales.forEach(s => {
         s.items.forEach(i => {
@@ -1860,7 +2458,7 @@
         topProdEl.innerHTML = `<p class="text-xs text-[#856f56]">Registre vendas para visualizar o ranking.</p>`;
       } else {
         topProdEl.innerHTML = topProds.map((p, idx) => `
-          <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-[#f7f4ef]">
+          <div class="flex items-center justify-between gap-2.5 p-2 rounded-xl bg-[#f5f2ed]">
             <div class="flex items-center gap-2.5 min-w-0">
               <span class="w-5 h-5 rounded-full bg-[#523f31] text-[#b79f7b] text-[10px] font-extrabold flex items-center justify-center shrink-0">${idx + 1}</span>
               ${renderThumb(p.sku, 'w-9 h-9 rounded-lg')}
@@ -1869,16 +2467,16 @@
                 <p class="text-[10px] text-[#856f56]">${p.qty} unidade(s) vendida(s)</p>
               </div>
             </div>
-            <span class="text-xs font-extrabold text-emerald-700 tabular-nums shrink-0">+${formatBRL(p.profit)}</span>
+            <span class="text-xs font-extrabold text-[#15803d] tabular-nums shrink-0">+${formatBRL(p.profit)}</span>
           </div>
         `).join('');
       }
 
-      // Ranking Clientes VIP
+      // Ranking Clientes VIP (Clicável para abrir última venda da cliente)
       const clientMap = {};
       state.sales.forEach(s => {
         const key = s.client || 'Cliente';
-        if (!clientMap[key]) clientMap[key] = { name: key, orders: 0, total: 0 };
+        if (!clientMap[key]) clientMap[key] = { name: key, orders: 0, total: 0, lastSaleId: s.id };
         clientMap[key].orders += 1;
         clientMap[key].total += Number(s.total || 0);
       });
@@ -1889,20 +2487,23 @@
         topClientsEl.innerHTML = `<p class="text-xs text-[#856f56]">Nenhuma cliente registrada ainda.</p>`;
       } else {
         topClientsEl.innerHTML = topClients.map((c, idx) => `
-          <div class="flex items-center justify-between p-2.5 rounded-xl bg-[#f7f4ef]">
+          <div onclick="openSaleDetailModal('${c.lastSaleId}')" class="flex items-center justify-between p-2.5 rounded-xl bg-[#f5f2ed] hover:bg-[#ebe4d8] cursor-pointer transition">
             <div class="flex items-center gap-2.5">
               <span class="w-5 h-5 rounded-full bg-[#856f56] text-white text-[10px] font-extrabold flex items-center justify-center">${idx + 1}</span>
               <div>
-                <p class="text-xs font-bold text-[#523f31]">${c.name}</p>
+                <p class="text-xs font-bold text-[#523f31] underline decoration-[#b79f7b]">${c.name}</p>
                 <p class="text-[10px] text-[#856f56]">${c.orders} compra(s)</p>
               </div>
             </div>
-            <span class="text-xs font-extrabold text-emerald-700 tabular-nums">${formatBRL(c.total)}</span>
+            <span class="text-xs font-extrabold text-[#15803d] tabular-nums">${formatBRL(c.total)}</span>
           </div>
         `).join('');
       }
+
+      renderCharts();
     }
 
+    // ==================== EXPORTAR / IMPORTAR EXCEL (.XLSX) ====================
     function exportExcel() {
       if (typeof XLSX === 'undefined') {
         showToast('Biblioteca Excel carregando, tente novamente.', 'error');
@@ -1917,60 +2518,27 @@
 
       // Aba 1: Fluxo de Caixa
       const wsCash = XLSX.utils.json_to_sheet([
-        { Indicador: 'Marca', Valor: 'avina semijoias' },
-        { Indicador: 'Total Entradas (Vendas)', Valor: totalSales },
-        { Indicador: 'Investimento em Peças', Valor: investPieces },
+        { Indicador: 'Loja', Valor: 'avina semijoias' },
+        { Indicador: 'Total Entrada (Vendas)', Valor: totalSales },
+        { Indicador: 'Gasto com Peças (Estoque)', Valor: investPieces },
         { Indicador: 'Gastos Operacionais', Valor: opExpenses },
         { Indicador: 'Saldo Líquido (Caixa Real)', Valor: totalSales - investPieces - opExpenses }
       ]);
       XLSX.utils.book_append_sheet(wb, wsCash, 'Fluxo_de_Caixa');
-
-      // Aba 2: Vendas
-      const wsSales = XLSX.utils.json_to_sheet(state.sales.map(s => ({
-        Data: s.date,
-        Cliente: s.client,
-        Pagamento: s.payment,
-        Status: s.status,
-        Pecas: s.items.map(i => `${i.qty}x ${i.sku} (${i.name})`).join(' | '),
-        Total_R$: s.total,
-        Custo_R$: s.costTotal,
-        Lucro_R$: Number((s.total - s.costTotal).toFixed(2))
-      })));
-      XLSX.utils.book_append_sheet(wb, wsSales, 'Vendas');
-
-      // Aba 3: Estoque
-      const wsStock = XLSX.utils.json_to_sheet(state.products.map(p => ({
-        Codigo_SKU: p.sku,
-        Categoria: p.category,
-        Nome_Peca: p.name,
-        Quantidade_Atual: p.qty,
-        Custo_Unit_R$: p.cost,
-        Preco_Venda_R$: p.price,
-        Lucro_Unit_R$: Number((p.price - p.cost).toFixed(2)),
-        Fornecedor: p.supplier || ''
-      })));
-      XLSX.utils.book_append_sheet(wb, wsStock, 'Estoque');
-
-      // Aba 4: Gastos e Fornecedores
+// ... existing code ... -->
+      // Aba 4: Gastos e Fornecedores (com Quantidade de Peças e Tipo de Banho)
       const wsExp = XLSX.utils.json_to_sheet(state.expenses.map(e => ({
         Data: e.date,
-        Tipo: e.type === 'PECAS' ? 'Investimento em Peças' : 'Gasto Operacional',
+        Tipo: e.type === 'PECAS' ? 'Gasto com Peças' : 'Gasto Operacional',
         Categoria: e.category,
+        Tipo_de_Banho: e.plating || '-',
+        Quantidade_Pecas: e.pieceQty || 0,
         Fornecedor: e.supplier,
         Endereco: e.address || '',
-        Valor_R$: e.amount,
+        Valor_Total_R$: e.amount,
         Observacao: e.note || ''
       })));
       XLSX.utils.book_append_sheet(wb, wsExp, 'Gastos_e_Fornecedores');
-
-      // Aba 5: Clientes
-      const wsClients = XLSX.utils.json_to_sheet(state.sales.map(s => ({
-        Cliente: s.client,
-        Ultima_Compra: s.date,
-        Valor_R$: s.total,
-        Situacao: s.status
-      })));
-      XLSX.utils.book_append_sheet(wb, wsClients, 'Clientes');
 
       const todayStr = new Date().toISOString().split('T')[0];
       XLSX.writeFile(wb, `avina_gestao_${todayStr}.xlsx`);
@@ -1985,22 +2553,25 @@
       reader.onload = function (e) {
         try {
           const wb = XLSX.read(new Uint8Array(e.target.result), { type: 'array' });
-          if (wb.Sheets['Estoque']) {
-            const rows = XLSX.utils.sheet_to_json(wb.Sheets['Estoque']);
+          const sheetName = wb.Sheets['Estoque_Atual'] ? 'Estoque_Atual' : 'Estoque';
+          if (wb.Sheets[sheetName]) {
+            const rows = XLSX.utils.sheet_to_json(wb.Sheets[sheetName]);
             if (rows.length > 0) {
               state.products = rows.map((r, idx) => {
                 const sku = String(r.Codigo_SKU || `AV-0${idx + 1}`).toUpperCase();
                 const cat = r.Categoria || 'Brinco';
+                const plating = r.Tipo_de_Banho || 'Ouro 18k';
                 return {
                   id: 'p_imp_' + idx,
                   sku,
                   category: cat,
+                  plating,
                   name: r.Nome_Peca || 'Peça Importada',
                   qty: Number(r.Quantidade_Atual || 0),
                   cost: Number(r.Custo_Unit_R$ || 0),
                   price: Number(r.Preco_Venda_R$ || 0),
                   supplier: r.Fornecedor || '',
-                  photo: createStudioJewelryPhoto('hoops', sku)
+                  photo: createStudioJewelryPhoto('hoops', sku, plating)
                 };
               });
             }
@@ -2013,13 +2584,6 @@
         }
       };
       reader.readAsArrayBuffer(file);
-    }
-
-    function resetDemoData() {
-      state = getDefaultState();
-      saveState();
-      renderAll();
-      showToast('Catálogo e dados demo restaurados!');
     }
 
     // ==================== MASTER RENDER ====================
