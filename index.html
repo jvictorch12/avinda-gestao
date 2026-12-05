@@ -15,6 +15,8 @@
 
   <!-- SheetJS para exportação/importação Excel (.xlsx) -->
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <!-- ExcelJS para exportação estilizada da Calculadora de Precificação -->
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
 
   <!-- Fontes Elegantes -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -141,22 +143,22 @@
         </div>
 
         <div class="flex items-center gap-2 shrink-0">
-          <!-- Seletor de Período (Jan/2026 a Dez/2026 + Todo Período) -->
-          <select id="period-filter" onchange="onPeriodChange(this.value)" aria-label="Filtrar período" class="bg-[#856f56]/55 text-white text-xs font-extrabold rounded-xl px-2.5 py-1.5 border border-[#b79f7b]/60 focus:outline-none cursor-pointer">
-            <option value="2026-12">Dez/2026</option>
-            <option value="2026-11">Nov/2026</option>
-            <option value="2026-10">Out/2026</option>
-            <option value="2026-09">Set/2026</option>
-            <option value="2026-08">Ago/2026</option>
-            <option value="2026-07">Jul/2026</option>
-            <option value="2026-06">Jun/2026</option>
-            <option value="2026-05">Mai/2026</option>
-            <option value="2026-04">Abr/2026</option>
-            <option value="2026-03">Mar/2026</option>
-            <option value="2026-02">Fev/2026</option>
-            <option value="2026-01">Jan/2026</option>
-            <option value="ALL">Ano 2026 (Todos)</option>
-          </select>
+          <!-- Botão Rápido Calculadora de Precificação -->
+          <button onclick="switchTab('calculadora')" id="top-btn-calc" title="Calculadora de Precificação" class="w-9 h-9 rounded-xl bg-[#856f56]/65 text-white border border-[#b79f7b]/60 flex items-center justify-center shadow-sm active:scale-95 transition">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="2" width="16" height="20" rx="2"/>
+              <line x1="8" y1="6" x2="16" y2="6"/>
+              <line x1="8" y1="10" x2="8.01" y2="10"/>
+              <line x1="12" y1="10" x2="12.01" y2="10"/>
+              <line x1="16" y1="10" x2="16.01" y2="10"/>
+              <line x1="8" y1="14" x2="8.01" y2="14"/>
+              <line x1="12" y1="14" x2="12.01" y2="14"/>
+              <line x1="16" y1="14" x2="16.01" y2="14"/>
+              <line x1="8" y1="18" x2="8.01" y2="18"/>
+              <line x1="12" y1="18" x2="12.01" y2="18"/>
+              <line x1="16" y1="18" x2="16.01" y2="18"/>
+            </svg>
+          </button>
 
           <!-- Botão Rápido Excel -->
           <button onclick="exportExcel()" title="Exportar Planilha Excel (.xlsx)" class="w-9 h-9 rounded-xl bg-[#b79f7b] text-[#352B28] flex items-center justify-center shadow-sm active:scale-95 transition">
@@ -518,6 +520,169 @@
           </div>
         </div>
 
+      </section>
+
+      <!-- ==================== TAB 5: CALCULADORA DE PRECIFICAÇÃO MULTI-PRODUTOS ==================== -->
+      <section id="tab-calculadora" class="hidden space-y-4 animate-fade">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 class="text-lg font-extrabold text-[#352B28]">Calculadora de Precificação</h2>
+            <p class="text-xs text-[#856f56]">Simule custos, taxas e margem real por peça</p>
+          </div>
+          <button onclick="switchTab('inicio')" class="px-3 py-1.5 rounded-xl bg-white border border-[#c6bdae] text-xs font-bold text-[#352B28] active:scale-95">
+            ← Voltar
+          </button>
+        </div>
+
+        <!-- Nome do Produto -->
+        <div class="bg-[#c6bdae]/45 p-3.5 rounded-2xl border border-[#b79f7b] flex items-center justify-between gap-3">
+          <label for="calc-nome-produto" class="text-xs font-extrabold text-[#352B28] shrink-0">Nome do Produto:</label>
+          <input type="text" id="calc-nome-produto" value="Produto 1" placeholder="Ex: Argola Orgânica" class="w-full max-w-[230px] px-3 py-2 rounded-xl bg-white border border-[#c6bdae] text-xs font-bold text-[#352B28] focus:outline-none focus:border-[#352B28]" />
+        </div>
+
+        <!-- Seção Custos -->
+        <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/80 shadow-xs space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#352B28] border-b-2 border-[#b79f7b] pb-1">Custos</h3>
+
+          <div class="flex items-center justify-between gap-3">
+            <label for="calc-peca" class="text-xs font-bold text-[#856f56]">Peça:</label>
+            <div class="flex items-center w-40 rounded-xl border border-[#c6bdae] bg-white overflow-hidden focus-within:border-[#352B28]">
+              <span class="px-2.5 py-2 bg-[#f5f2ed] border-r border-[#c6bdae] text-xs font-extrabold text-[#352B28]">R$</span>
+              <input type="text" inputmode="decimal" id="calc-peca" value="0,00" onfocus="this.select()" oninput="calcularPrecificacao()" onblur="formatarCampoCalc(this)" onkeydown="tratarEnterCalc(event, this)" class="calc-input w-full px-2.5 py-2 text-right text-sm font-extrabold text-[#b91c1c] tabular-nums focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <label for="calc-embalagem" class="text-xs font-bold text-[#856f56]">Embalagem:</label>
+            <div class="flex items-center w-40 rounded-xl border border-[#c6bdae] bg-white overflow-hidden focus-within:border-[#352B28]">
+              <span class="px-2.5 py-2 bg-[#f5f2ed] border-r border-[#c6bdae] text-xs font-extrabold text-[#352B28]">R$</span>
+              <input type="text" inputmode="decimal" id="calc-embalagem" value="0,00" onfocus="this.select()" oninput="calcularPrecificacao()" onblur="formatarCampoCalc(this)" onkeydown="tratarEnterCalc(event, this)" class="calc-input w-full px-2.5 py-2 text-right text-sm font-extrabold text-[#b91c1c] tabular-nums focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <label for="calc-frete" class="text-xs font-bold text-[#856f56]">Frete:</label>
+            <div class="flex items-center w-40 rounded-xl border border-[#c6bdae] bg-white overflow-hidden focus-within:border-[#352B28]">
+              <span class="px-2.5 py-2 bg-[#f5f2ed] border-r border-[#c6bdae] text-xs font-extrabold text-[#352B28]">R$</span>
+              <input type="text" inputmode="decimal" id="calc-frete" value="0,00" onfocus="this.select()" oninput="calcularPrecificacao()" onblur="formatarCampoCalc(this)" onkeydown="tratarEnterCalc(event, this)" class="calc-input w-full px-2.5 py-2 text-right text-sm font-extrabold text-[#b91c1c] tabular-nums focus:outline-none" />
+            </div>
+          </div>
+        </div>
+
+        <!-- Seção Taxas -->
+        <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/80 shadow-xs space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#352B28] border-b-2 border-[#b79f7b] pb-1">Taxas & Margem Alvo</h3>
+
+          <div class="flex items-center justify-between gap-3">
+            <label for="calc-maquininha" class="text-xs font-bold text-[#856f56]">Maquininha:</label>
+            <div class="flex items-center w-40 rounded-xl border border-[#c6bdae] bg-white overflow-hidden focus-within:border-[#352B28]">
+              <input type="text" inputmode="decimal" id="calc-maquininha" value="0,00" onfocus="this.select()" oninput="calcularPrecificacao()" onblur="formatarCampoCalc(this)" onkeydown="tratarEnterCalc(event, this)" class="calc-input w-full px-2.5 py-2 text-right text-sm font-extrabold text-[#b91c1c] tabular-nums focus:outline-none" />
+              <span class="px-2.5 py-2 bg-[#f5f2ed] border-l border-[#c6bdae] text-xs font-extrabold text-[#352B28]">%</span>
+            </div>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <label for="calc-lucro-desejado" class="text-xs font-bold text-[#856f56]">Lucro Desejado:</label>
+            <div class="flex items-center w-40 rounded-xl border border-[#c6bdae] bg-white overflow-hidden focus-within:border-[#352B28]">
+              <input type="text" inputmode="decimal" id="calc-lucro-desejado" value="0,00" onfocus="this.select()" oninput="calcularPrecificacao()" onblur="formatarCampoCalc(this)" onkeydown="tratarEnterCalc(event, this)" class="calc-input w-full px-2.5 py-2 text-right text-sm font-extrabold text-[#15803d] tabular-nums focus:outline-none" />
+              <span class="px-2.5 py-2 bg-[#f5f2ed] border-l border-[#c6bdae] text-xs font-extrabold text-[#352B28]">%</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Valores Finais -->
+        <div class="bg-[#c6bdae]/40 rounded-2xl p-4 border-2 border-[#b79f7b] space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#352B28] border-b-2 border-[#b79f7b] pb-1">Valores Finais</h3>
+
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-[#352B28]">Valor de Venda:</span>
+            <strong id="calc-valor-venda" class="text-base font-extrabold text-[#352B28] tabular-nums">R$ 0,00</strong>
+          </div>
+
+          <div class="pt-2 border-t border-dashed border-[#352B28]/40 flex items-center justify-between text-xs">
+            <span class="font-bold text-[#352B28]">Valor Recebido:</span>
+            <strong id="calc-valor-recebido" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-sm font-extrabold text-[#15803d] tabular-nums">R$ 0,00</strong>
+          </div>
+
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-[#352B28]">Lucro:</span>
+            <strong id="calc-lucro-rs" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-sm font-extrabold text-[#15803d] tabular-nums">R$ 0,00</strong>
+          </div>
+
+          <div class="flex items-center justify-between text-xs">
+            <span class="font-bold text-[#352B28]">Lucro Percentual:</span>
+            <strong id="calc-lucro-percentual" class="px-2.5 py-1 rounded-lg bg-emerald-500/15 text-sm font-extrabold text-[#15803d] tabular-nums">0,00%</strong>
+          </div>
+        </div>
+
+        <button type="button" onclick="adicionarProdutoCalcLista()" class="w-full py-3.5 rounded-2xl bg-[#15803d] text-white font-extrabold text-xs shadow-md active:scale-98 transition">
+          + Salvar Produto na Tabela
+        </button>
+
+        <!-- Resumo dos Produtos Cadastrados na Calculadora -->
+        <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/80 shadow-xs space-y-3">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-center text-[#352B28]">Resumo dos Produtos Cadastrados</h3>
+          <div class="overflow-x-auto rounded-xl border border-[#c6bdae]/60">
+            <table class="w-full text-xs border-collapse">
+              <thead>
+                <tr class="bg-[#352B28] text-white text-[10px] uppercase">
+                  <th class="py-2.5 px-2 text-left">Produto</th>
+                  <th class="py-2.5 px-2 text-right">Venda</th>
+                  <th class="py-2.5 px-2 text-right">Lucro (R$)</th>
+                  <th class="py-2.5 px-2 text-right">Lucro (%)</th>
+                  <th class="py-2.5 px-2 text-center"></th>
+                </tr>
+              </thead>
+              <tbody id="calc-corpo-tabela">
+                <tr>
+                  <td colspan="5" class="py-4 px-2 text-center text-[11px] text-[#856f56]">Nenhum produto adicionado ainda.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <button type="button" onclick="exportarExcelCalculadora()" class="w-full py-3 rounded-2xl bg-[#352B28] text-white font-extrabold text-xs shadow-sm active:scale-98 transition">
+            📥 Baixar Planilha em Excel
+          </button>
+        </div>
+
+        <!-- Fórmulas Utilizadas -->
+        <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/80 shadow-xs space-y-2.5">
+          <h3 class="text-xs font-extrabold uppercase tracking-wider text-center text-[#352B28]">Fórmulas Utilizadas</h3>
+
+          <div class="bg-[#f5f2ed] border border-[#c6bdae] border-l-4 border-l-[#b79f7b] rounded-xl p-2.5 space-y-1">
+            <span class="text-[10px] font-extrabold uppercase text-[#856f56] block">1. Preço de Venda</span>
+            <div class="flex items-center justify-center text-[11px] italic text-[#352B28] text-center">
+              <span class="font-semibold mr-1.5">Valor de venda =</span>
+              <div class="inline-flex flex-col items-center">
+                <span class="border-b border-[#352B28] pb-0.5 px-1">Soma dos custos totais</span>
+                <span class="pt-0.5 text-[10px]">100% − Taxa do cartão(%) − Lucro desejado (%)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-[#f5f2ed] border border-[#c6bdae] border-l-4 border-l-[#b79f7b] rounded-xl p-2.5 space-y-1">
+            <span class="text-[10px] font-extrabold uppercase text-[#856f56] block">2. Recebimento Líquido</span>
+            <p class="text-[11px] italic text-[#352B28] text-center"><strong class="font-semibold">Valor recebido =</strong> Valor de venda − Taxa da maquininha (%)</p>
+          </div>
+
+          <div class="bg-[#f5f2ed] border border-[#c6bdae] border-l-4 border-l-[#b79f7b] rounded-xl p-2.5 space-y-1">
+            <span class="text-[10px] font-extrabold uppercase text-[#856f56] block">3. Lucro Real (R$)</span>
+            <p class="text-[11px] italic text-[#352B28] text-center"><strong class="font-semibold">Lucro (R$) =</strong> Valor recebido − Custo total</p>
+          </div>
+
+          <div class="bg-[#f5f2ed] border border-[#c6bdae] border-l-4 border-l-[#b79f7b] rounded-xl p-2.5 space-y-1">
+            <span class="text-[10px] font-extrabold uppercase text-[#856f56] block">4. Margem de Lucro (%)</span>
+            <div class="flex items-center justify-center text-[11px] italic text-[#352B28] text-center">
+              <span class="font-semibold mr-1.5">Lucro (%) =</span>
+              <div class="inline-flex flex-col items-center">
+                <span class="border-b border-[#352B28] pb-0.5 px-2">Valor do Lucro</span>
+                <span class="pt-0.5 text-[10px]">Custo total</span>
+              </div>
+              <span class="ml-1.5 font-semibold">· 100</span>
+            </div>
+          </div>
+        </div>
       </section>
 
     </main>
@@ -1284,7 +1449,7 @@
     // ==================== NAVIGATION & MODALS ====================
     function switchTab(tabName) {
       activeTab = tabName;
-      ['inicio', 'estoque', 'gastos', 'excel'].forEach(t => {
+      ['inicio', 'estoque', 'gastos', 'excel', 'calculadora'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
         const btn = document.getElementById(`nav-${t}`);
         if (sec) sec.classList.toggle('hidden', t !== tabName);
@@ -1293,7 +1458,18 @@
           btn.classList.toggle('text-[#856f56]', t !== tabName);
         }
       });
-      renderAll();
+      const calcTopBtn = document.getElementById('top-btn-calc');
+      if (calcTopBtn) {
+        calcTopBtn.classList.toggle('bg-[#b79f7b]', tabName === 'calculadora');
+        calcTopBtn.classList.toggle('text-[#352B28]', tabName === 'calculadora');
+        calcTopBtn.classList.toggle('bg-[#856f56]/65', tabName !== 'calculadora');
+        calcTopBtn.classList.toggle('text-white', tabName !== 'calculadora');
+      }
+      if (tabName === 'calculadora') {
+        calcularPrecificacao();
+      } else {
+        renderAll();
+      }
     }
 
     function closeSheet(id) {
@@ -2458,6 +2634,251 @@
       showToast('Planilha Excel (.xlsx) exportada!');
     }
 
+    // ==================== CALCULADORA DE PRECIFICAÇÃO MULTI-PRODUTOS ====================
+    let listaProdutosCalc = [];
+
+    function parseInputCalc(val) {
+      if (!val) return 0;
+      let limpo = String(val).trim();
+      if (limpo.includes(',') && limpo.includes('.')) {
+        limpo = limpo.replace(/\./g, '').replace(',', '.');
+      } else {
+        limpo = limpo.replace(',', '.');
+      }
+      const num = parseFloat(limpo);
+      return isNaN(num) ? 0 : num;
+    }
+
+    function formatarCampoCalc(input) {
+      const num = parseInputCalc(input.value);
+      input.value = num.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      calcularPrecificacao();
+    }
+
+    function tratarEnterCalc(event, input) {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        formatarCampoCalc(input);
+        const inputs = Array.from(document.querySelectorAll('#tab-calculadora .calc-input'));
+        const index = inputs.indexOf(input);
+        if (index > -1 && index < inputs.length - 1) {
+          inputs[index + 1].focus();
+          inputs[index + 1].select();
+        } else {
+          input.blur();
+        }
+      }
+    }
+
+    function calcularPrecificacao() {
+      const pecaEl = document.getElementById('calc-peca');
+      if (!pecaEl) return { valorVenda: 0, lucroRs: 0, lucroPercentual: 0, divisor: 1, somaCustos: 0 };
+
+      const peca = parseInputCalc(pecaEl.value);
+      const embalagem = parseInputCalc(document.getElementById('calc-embalagem').value);
+      const frete = parseInputCalc(document.getElementById('calc-frete').value);
+
+      const maquininha = parseInputCalc(document.getElementById('calc-maquininha').value) / 100;
+      const lucroDesejado = parseInputCalc(document.getElementById('calc-lucro-desejado').value) / 100;
+
+      const somaCustos = peca + embalagem + frete;
+      let valorVenda = 0;
+      const divisor = 1 - maquininha - lucroDesejado;
+
+      if (divisor > 0) {
+        valorVenda = somaCustos / divisor;
+      }
+
+      const valorRecebido = valorVenda * (1 - maquininha);
+      const lucroRs = valorRecebido - somaCustos;
+      const lucroPercentual = valorVenda > 0 ? (lucroRs / valorVenda) : 0;
+
+      const formatadorMoeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+      const formatadorPorcento = new Intl.NumberFormat('pt-BR', { style: 'percent', minimumFractionDigits: 2 });
+
+      if (divisor <= 0 && somaCustos > 0) {
+        document.getElementById('calc-valor-venda').innerText = 'Erro';
+        document.getElementById('calc-valor-recebido').innerText = '-';
+        document.getElementById('calc-lucro-rs').innerText = '-';
+        document.getElementById('calc-lucro-percentual').innerText = '-';
+      } else {
+        document.getElementById('calc-valor-venda').innerText = formatadorMoeda.format(valorVenda);
+        document.getElementById('calc-valor-recebido').innerText = formatadorMoeda.format(valorRecebido);
+        document.getElementById('calc-lucro-rs').innerText = formatadorMoeda.format(lucroRs);
+        document.getElementById('calc-lucro-percentual').innerText = formatadorPorcento.format(lucroPercentual);
+      }
+
+      return { valorVenda, lucroRs, lucroPercentual, divisor, somaCustos };
+    }
+
+    function adicionarProdutoCalcLista() {
+      const nomeInput = document.getElementById('calc-nome-produto');
+      const nome = nomeInput.value.trim() || 'Produto sem nome';
+      const pecaVal = parseInputCalc(document.getElementById('calc-peca').value);
+      const embVal = parseInputCalc(document.getElementById('calc-embalagem').value);
+      const freteVal = parseInputCalc(document.getElementById('calc-frete').value);
+      const maqVal = parseInputCalc(document.getElementById('calc-maquininha').value);
+      const lucroDesejVal = parseInputCalc(document.getElementById('calc-lucro-desejado').value);
+
+      const res = calcularPrecificacao();
+
+      if (res.divisor <= 0 && res.somaCustos > 0) {
+        showToast('A soma das taxas e do lucro desejado atinge ou ultrapassa 100%.', 'error');
+        return;
+      }
+
+      const formatadorMoeda = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+      const formatadorPorcento = new Intl.NumberFormat('pt-BR', { style: 'percent', minimumFractionDigits: 2 });
+
+      listaProdutosCalc.push({
+        nome,
+        pecaNum: pecaVal,
+        embNum: embVal,
+        freteNum: freteVal,
+        maqNum: maqVal / 100,
+        lucroDesejNum: lucroDesejVal / 100,
+        vendaNum: res.valorVenda,
+        lucroRsNum: res.lucroRs,
+        lucroPercNum: res.lucroPercentual,
+        vendaFormatada: formatadorMoeda.format(res.valorVenda),
+        lucroRsFormatado: formatadorMoeda.format(res.lucroRs),
+        lucroPercFormatado: formatadorPorcento.format(res.lucroPercentual)
+      });
+
+      atualizarTabelaCalc();
+
+      const match = nome.match(/(\d+)$/);
+      nomeInput.value = match ? nome.replace(/\d+$/, parseInt(match[1], 10) + 1) : 'Produto 2';
+      showToast('Produto salvo na tabela de precificação!');
+    }
+
+    function atualizarTabelaCalc() {
+      const corpo = document.getElementById('calc-corpo-tabela');
+      if (!corpo) return;
+      corpo.innerHTML = '';
+
+      if (listaProdutosCalc.length === 0) {
+        corpo.innerHTML = `<tr><td colspan="5" class="py-4 px-2 text-center text-[11px] text-[#856f56]">Nenhum produto adicionado ainda.</td></tr>`;
+        return;
+      }
+
+      listaProdutosCalc.forEach((prod, index) => {
+        const tr = document.createElement('tr');
+        tr.className = 'border-b border-[#c6bdae]/50';
+        tr.innerHTML = `
+          <td class="py-2 px-2 text-left font-bold text-[#352B28]">${prod.nome}</td>
+          <td class="py-2 px-2 text-right font-bold text-[#352B28] tabular-nums">${prod.vendaFormatada}</td>
+          <td class="py-2 px-2 text-right font-bold text-[#15803d] tabular-nums">${prod.lucroRsFormatado}</td>
+          <td class="py-2 px-2 text-right font-bold text-[#15803d] tabular-nums">${prod.lucroPercFormatado}</td>
+          <td class="py-2 px-2 text-center">
+            <button type="button" onclick="removerItemCalc(${index})" class="text-[#b91c1c] font-bold text-xs px-1.5 py-0.5 rounded hover:bg-red-50" title="Excluir">✕</button>
+          </td>
+        `;
+        corpo.appendChild(tr);
+      });
+    }
+
+    function removerItemCalc(index) {
+      listaProdutosCalc.splice(index, 1);
+      atualizarTabelaCalc();
+    }
+
+    async function exportarExcelCalculadora() {
+      if (listaProdutosCalc.length === 0) {
+        showToast('Não há produtos cadastrados na calculadora para exportar.', 'error');
+        return;
+      }
+
+      if (typeof ExcelJS === 'undefined') {
+        showToast('Biblioteca ExcelJS carregando, tente novamente.', 'error');
+        return;
+      }
+
+      const hoje = new Date();
+      const dia = String(hoje.getDate()).padStart(2, '0');
+      const mes = String(hoje.getMonth() + 1).padStart(2, '0');
+      const ano = hoje.getFullYear();
+      const nomeArquivo = `Precificação de Peças - ${dia}-${mes}-${ano}.xlsx`;
+
+      const workbook = new ExcelJS.Workbook();
+      const worksheet = workbook.addWorksheet('Precificação de Peças');
+
+      worksheet.columns = [
+        { header: 'Produto', key: 'produto', width: 22 },
+        { header: 'Peça', key: 'peca', width: 14 },
+        { header: 'Embalagem', key: 'embalagem', width: 14 },
+        { header: 'Frete', key: 'frete', width: 14 },
+        { header: 'Taxa Cartão', key: 'taxa', width: 16 },
+        { header: 'Lucro Desejado', key: 'lucro_desejado', width: 18 },
+        { header: 'Valor de Venda', key: 'venda', width: 18 },
+        { header: 'Lucro (R$)', key: 'lucro_rs', width: 16 },
+        { header: 'Lucro Real (%)', key: 'lucro_perc', width: 16 }
+      ];
+
+      const headerRow = worksheet.getRow(1);
+      headerRow.height = 28;
+      headerRow.eachCell((cell) => {
+        cell.fill = { type: 'pattern', pattern: 'solid', fgColor: { argb: 'FF352B28' } };
+        cell.font = { name: 'Calibri', size: 11, bold: true, color: { argb: 'FFFFFFFF' } };
+        cell.alignment = { vertical: 'middle', horizontal: 'center' };
+        cell.border = {
+          top: { style: 'thin', color: { argb: 'FF000000' } },
+          left: { style: 'thin', color: { argb: 'FF000000' } },
+          bottom: { style: 'thin', color: { argb: 'FF000000' } },
+          right: { style: 'thin', color: { argb: 'FF000000' } }
+        };
+      });
+
+      const formatoMoeda = '"R$"\\ #,##0.00';
+      const formatoPorcento = '0.00%';
+
+      listaProdutosCalc.forEach(prod => {
+        const row = worksheet.addRow({
+          produto: prod.nome,
+          peca: prod.pecaNum,
+          embalagem: prod.embNum,
+          frete: prod.freteNum,
+          taxa: prod.maqNum,
+          lucro_desejado: prod.lucroDesejNum,
+          venda: prod.vendaNum,
+          lucro_rs: prod.lucroRsNum,
+          lucro_perc: prod.lucroPercNum
+        });
+
+        row.height = 22;
+        row.eachCell((cell, colNumber) => {
+          cell.border = {
+            top: { style: 'thin', color: { argb: 'FF000000' } },
+            left: { style: 'thin', color: { argb: 'FF000000' } },
+            bottom: { style: 'thin', color: { argb: 'FF000000' } },
+            right: { style: 'thin', color: { argb: 'FF000000' } }
+          };
+          cell.font = { name: 'Calibri', size: 11 };
+          if (colNumber === 1) {
+            cell.alignment = { vertical: 'middle', horizontal: 'left' };
+          } else if ([2, 3, 4, 7, 8].includes(colNumber)) {
+            cell.numFmt = formatoMoeda;
+            cell.alignment = { vertical: 'middle', horizontal: 'right' };
+          } else if ([5, 6, 9].includes(colNumber)) {
+            cell.numFmt = formatoPorcento;
+            cell.alignment = { vertical: 'middle', horizontal: 'right' };
+          }
+        });
+      });
+
+      const buffer = await workbook.xlsx.writeBuffer();
+      const blob = new Blob([buffer], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = nomeArquivo;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      showToast('Planilha de precificação baixada!');
+    }
+
     function importExcel(event) {
       const file = event.target.files[0];
       if (!file || typeof XLSX === 'undefined') return;
@@ -2540,6 +2961,12 @@
     window.updateExpenseAvgCostPreview = updateExpenseAvgCostPreview;
     window.submitExpense = submitExpense;
     window.maskPhoneInput = maskPhoneInput;
+    window.calcularPrecificacao = calcularPrecificacao;
+    window.formatarCampoCalc = formatarCampoCalc;
+    window.tratarEnterCalc = tratarEnterCalc;
+    window.adicionarProdutoCalcLista = adicionarProdutoCalcLista;
+    window.removerItemCalc = removerItemCalc;
+    window.exportarExcelCalculadora = exportarExcelCalculadora;
 
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', renderAll);
