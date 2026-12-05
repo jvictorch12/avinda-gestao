@@ -50,12 +50,15 @@
       box-sizing: border-box;
     }
 
-    body {
+    html, body {
       background-color: #e6dfd5;
       color: #352B28;
       font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
       margin: 0;
       padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
     }
 
     .tabular-nums {
@@ -119,10 +122,10 @@
     }
   </style>
 </head>
-<body class="min-h-screen flex justify-center">
+<body class="min-h-screen w-full overflow-x-hidden bg-[#f5f2ed] sm:bg-[#e6dfd5]">
 
   <!-- ==================== CENTRALIZED APP SHELL ==================== -->
-  <div id="app-shell" class="relative w-full max-w-[480px] min-h-screen bg-[#f5f2ed] sm:border-x sm:border-[#c6bdae]/70 sm:shadow-2xl flex flex-col">
+  <div id="app-shell" class="relative mx-auto w-full max-w-[480px] min-h-screen bg-[#f5f2ed] sm:border-x sm:border-[#c6bdae]/70 sm:shadow-2xl flex flex-col overflow-x-hidden">
 
     <!-- ==================== FIXED TOP APP BAR ==================== -->
     <header class="sticky top-0 bg-[#352B28] text-white px-5 pt-3 pb-3 shadow-md z-30">
@@ -349,40 +352,6 @@
           <svg class="w-4 h-4 text-[#856f56] absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           <input type="text" id="stock-search" oninput="renderStock()" placeholder="Buscar por código (BR-01, CR-01), nome ou banho..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-[#c6bdae] text-sm text-[#352B28] placeholder-[#856f56]/70 focus:outline-none focus:border-[#352B28]" />
         </div>
-            <button onclick="openSaleSheet()" class="px-2.5 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-bold text-[#15803d] active:scale-95">
-              + Nova Venda
-            </button>
-          </div>
-
-          <!-- Busca rápida nas vendas -->
-          <div class="relative">
-            <svg class="w-3.5 h-3.5 text-[#856f56] absolute left-3 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-            <input type="text" id="sales-history-search" oninput="renderDashboard()" placeholder="Filtrar vendas por cliente ou código..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-[#f5f2ed] border border-[#c6bdae]/80 text-xs text-[#523f31] placeholder-[#856f56]/70 focus:outline-none focus:border-[#523f31]" />
-          </div>
-
-          <div id="recent-sales-list" class="space-y-2.5"></div>
-        </div>
-
-      </section>
-
-      <!-- ==================== TAB 2: ESTOQUE DE PEÇAS (SEM BOTÕES +/-) ==================== -->
-      <section id="tab-estoque" class="hidden space-y-4 animate-fade">
-        <div class="flex items-center justify-between">
-          <div>
-            <h2 class="text-lg font-extrabold text-[#523f31]">Catálogo & Estoque</h2>
-            <p id="stock-summary-subtitle" class="text-xs text-[#856f56]">0 modelos • 0 peças disponíveis</p>
-          </div>
-          <button onclick="openProductSheet()" class="px-3.5 py-2.5 rounded-2xl bg-[#523f31] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
-            <svg class="w-4 h-4 text-[#b79f7b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <span>Nova Peça</span>
-          </button>
-        </div>
-
-        <!-- Barra de Busca -->
-        <div class="relative">
-          <svg class="w-4 h-4 text-[#856f56] absolute left-3.5 top-1/2 -translate-y-1/2" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-          <input type="text" id="stock-search" oninput="renderStock()" placeholder="Buscar por código (BR-01, CR-01), nome ou banho..." class="w-full pl-10 pr-4 py-2.5 rounded-2xl bg-white border border-[#c6bdae] text-sm text-[#523f31] placeholder-[#856f56]/70 focus:outline-none focus:border-[#523f31]" />
-        </div>
 
         <!-- Filtros por Categoria -->
         <div id="stock-category-pills" class="flex gap-2 overflow-x-auto no-scrollbar pb-1"></div>
@@ -585,188 +554,6 @@
           </svg>
         </button>
         <span class="text-[11px] font-extrabold text-[#352B28] mt-1">Vender</span>
-      </div>
-          <button onclick="openExpenseSheet()" class="px-3.5 py-2.5 rounded-2xl bg-[#b91c1c] text-white text-xs font-bold flex items-center gap-1.5 shadow-sm active:scale-95 transition">
-            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-            <span>Lançar Gasto</span>
-          </button>
-        </div>
-
-        <!-- Sub-abas: Todos / Gasto com Peças / Despesas / Fornecedores -->
-        <div class="grid grid-cols-4 gap-1.5 bg-[#e6dfd5] p-1 rounded-2xl">
-          <button onclick="setExpenseFilter('ALL')" id="exp-tab-ALL" class="py-2 rounded-xl text-[11px] font-bold bg-[#523f31] text-white transition">Todos</button>
-          <button onclick="setExpenseFilter('PECAS')" id="exp-tab-PECAS" class="py-2 rounded-xl text-[11px] font-bold text-[#523f31] transition">Peças</button>
-          <button onclick="setExpenseFilter('OPERACIONAL')" id="exp-tab-OPERACIONAL" class="py-2 rounded-xl text-[11px] font-bold text-[#523f31] transition">Despesas</button>
-          <button onclick="setExpenseFilter('FORNECEDORES')" id="exp-tab-FORNECEDORES" class="py-2 rounded-xl text-[11px] font-bold text-[#523f31] transition">Fornec.</button>
-        </div>
-
-        <!-- Filtros por Categoria e Tipo de Banho -->
-        <div id="expense-filters-bar" class="grid grid-cols-2 gap-2">
-          <div>
-            <label class="block text-[10px] font-bold text-[#856f56] mb-1">Categoria</label>
-            <select id="expense-piece-filter" onchange="renderExpenses()" class="w-full bg-white border border-[#c6bdae] rounded-xl px-2.5 py-2 text-xs font-semibold text-[#523f31]">
-              <option value="ALL">Todas Categorias</option>
-              <option value="Brinco">Brinco</option>
-              <option value="Colar">Colar</option>
-              <option value="Choker">Choker</option>
-              <option value="Anel">Anel</option>
-              <option value="Pulseira">Pulseira</option>
-              <option value="Conjunto">Conjunto</option>
-              <option value="Misto">Misto (Várias Peças)</option>
-              <option value="Embalagens">Embalagens / Saquinhos</option>
-              <option value="Taxas / Frete">Taxas / Frete / Outros</option>
-            </select>
-          </div>
-          <div>
-            <label class="block text-[10px] font-bold text-[#856f56] mb-1">Tipo de Banho</label>
-            <select id="expense-plating-filter" onchange="renderExpenses()" class="w-full bg-white border border-[#c6bdae] rounded-xl px-2.5 py-2 text-xs font-semibold text-[#523f31]">
-              <option value="ALL">Todos os Banhos</option>
-              <option value="Ouro 18k">Ouro 18k</option>
-              <option value="Prata 925">Prata 925</option>
-              <option value="Ródio Branco">Ródio Branco</option>
-              <option value="Misto">Misto</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- Lista de Lançamentos de Gastos ou Fornecedores -->
-        <div id="expenses-list" class="space-y-3"></div>
-      </section>
-
-      <!-- ==================== TAB 4: GRÁFICOS & EXCEL (AMBIENTE BI VISUAL COMPLETO) ==================== -->
-      <section id="tab-excel" class="hidden space-y-4 animate-fade">
-        <div>
-          <h2 class="text-lg font-extrabold text-[#523f31]">Análises Gráficas & Excel</h2>
-          <p class="text-xs text-[#856f56]">Indicadores visuais da avina e base de dados .xlsx</p>
-        </div>
-
-        <!-- Gráfico 1: Barras Comparativo Mensal (Entrada (Vendas) vs Gasto com Peças vs Operacional) -->
-        <div class="bg-white rounded-3xl p-4 border border-[#c6bdae]/80 shadow-xs space-y-2">
-          <div class="flex items-center justify-between">
-            <div>
-              <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#523f31]">Fluxo Financeiro Comparativo</h3>
-              <p class="text-[11px] text-[#856f56]">Entrada (Vendas) × Gasto com Peças × Gastos Gerais</p>
-            </div>
-            <span class="px-2 py-0.5 rounded-lg bg-[#f5f2ed] text-[10px] font-bold text-[#523f31]">R$</span>
-          </div>
-          <div class="relative h-56 w-full">
-            <canvas id="chart-cashflow"></canvas>
-          </div>
-        </div>
-
-        <!-- Gráfico 2: Rosca Faturamento por Categoria de Peça -->
-        <div class="bg-white rounded-3xl p-4 border border-[#c6bdae]/80 shadow-xs space-y-2">
-          <div>
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#523f31]">Faturamento por Categoria</h3>
-            <p class="text-[11px] text-[#856f56]">Participação de cada linha nas vendas</p>
-          </div>
-          <div class="relative h-56 w-full">
-            <canvas id="chart-categories"></canvas>
-          </div>
-        </div>
-
-        <!-- Gráfico 3: Distribuição por Tipo de Banho (Ouro 18k, Prata 925, Ródio Branco) -->
-        <div class="bg-white rounded-3xl p-4 border border-[#c6bdae]/80 shadow-xs space-y-2">
-          <div>
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#523f31]">Desempenho por Tipo de Banho</h3>
-            <p class="text-[11px] text-[#856f56]">Unidades vendidas vs estoque atual por banho</p>
-          </div>
-          <div class="relative h-52 w-full">
-            <canvas id="chart-plating"></canvas>
-          </div>
-        </div>
-
-        <!-- Gráfico 4: Formas de Pagamento -->
-        <div class="bg-white rounded-3xl p-4 border border-[#c6bdae]/80 shadow-xs space-y-2">
-          <div>
-            <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#523f31]">Formas de Pagamento</h3>
-            <p class="text-[11px] text-[#856f56]">Volume recebido por meio de pagamento</p>
-          </div>
-          <div class="relative h-48 w-full">
-            <canvas id="chart-payments"></canvas>
-          </div>
-        </div>
-
-        <!-- Ranking: Peças Mais Lucrativas -->
-        <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/70 shadow-xs space-y-3">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-[#523f31] flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-[#b79f7b]" viewBox="0 0 24 24" fill="currentColor"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-            Peças Mais Lucrativas
-          </h3>
-          <div id="top-products-ranking" class="space-y-2.5"></div>
-        </div>
-
-        <!-- Ranking: Clientes VIP (Clicáveis para ver última compra) -->
-        <div class="bg-white rounded-2xl p-4 border border-[#c6bdae]/70 shadow-xs space-y-3">
-          <h3 class="text-xs font-bold uppercase tracking-wider text-[#523f31] flex items-center gap-1.5">
-            <svg class="w-4 h-4 text-[#856f56]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            Clientes VIP (Toque para ver detalhes)
-          </h3>
-          <div id="top-clients-ranking" class="space-y-2"></div>
-        </div>
-
-        <!-- Card Base de Dados Excel (.xlsx) -->
-        <div class="bg-white rounded-3xl p-4 border border-[#b79f7b] shadow-xs space-y-3">
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-2xl bg-emerald-100 text-[#15803d] flex items-center justify-center shrink-0">
-              <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="m9 15 6-6"/><path d="m9 9 6 6"/></svg>
-            </div>
-            <div>
-              <h3 class="text-sm font-extrabold text-[#523f31]">Base de Dados avina (.xlsx)</h3>
-              <p class="text-xs text-[#856f56]">Exporta 4 abas completas: Fluxo_de_Caixa, Vendas_Detalhadas, Estoque_Atual e Gastos_e_Fornecedores.</p>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-2 gap-2.5 pt-1">
-            <button onclick="exportExcel()" class="py-3 px-3 rounded-2xl bg-[#15803d] text-white text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm active:scale-95 transition">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-              <span>Baixar Excel</span>
-            </button>
-
-            <label class="py-3 px-3 rounded-2xl bg-[#f5f2ed] border border-[#856f56] text-[#523f31] text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer active:scale-95 transition">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
-              <span>Importar Excel</span>
-              <input type="file" accept=".xlsx,.xls" onchange="importExcel(event)" class="hidden" />
-            </label>
-          </div>
-        </div>
-
-      </section>
-
-    </main>
-
-    <!-- ==================== BARRA INFERIOR VERDADEIRAMENTE FIXA ==================== -->
-    <nav id="bottom-nav-fixed" class="bg-white border-t border-[#c6bdae]/80 px-2 pt-2 flex items-end justify-around shadow-[0_-6px_24px_rgba(82,63,49,0.08)]">
-
-      <!-- Botão 1: Início -->
-      <button onclick="switchTab('inicio')" id="nav-inicio" class="nav-btn flex flex-col items-center justify-center w-16 py-1 text-[#523f31] transition">
-        <svg class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>
-          <polyline points="9 22 9 12 15 12 15 22"/>
-        </svg>
-        <span class="text-[11px] font-extrabold">Início</span>
-      </button>
-
-      <!-- Botão 2: Estoque -->
-      <button onclick="switchTab('estoque')" id="nav-estoque" class="nav-btn relative flex flex-col items-center justify-center w-16 py-1 text-[#856f56] transition">
-        <span id="nav-stock-badge" class="hidden absolute top-0.5 right-3 w-4 h-4 rounded-full bg-[#b91c1c] text-white text-[9px] font-extrabold flex items-center justify-center">!</span>
-        <svg class="w-6 h-6 mb-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M6 3h12l4 6-10 13L2 9Z"/>
-          <path d="M11 3 8 9l4 13 4-13-3-6"/>
-          <path d="M2 9h20"/>
-        </svg>
-        <span class="text-[11px] font-semibold">Estoque</span>
-      </button>
-
-      <!-- Botão Central Elevado (+ Vender) -->
-      <div class="flex flex-col items-center -mt-7">
-        <button onclick="openSaleSheet()" aria-label="Registrar Nova Venda" class="w-14 h-14 rounded-full bg-[#523f31] text-[#b79f7b] border-4 border-[#f5f2ed] shadow-xl flex items-center justify-center active:scale-90 transition">
-          <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="12" y1="5" x2="12" y2="19"/>
-            <line x1="5" y1="12" x2="19" y2="12"/>
-          </svg>
-        </button>
-        <span class="text-[11px] font-extrabold text-[#523f31] mt-1">Vender</span>
       </div>
 
       <!-- Botão 4: Gastos -->
@@ -1663,7 +1450,7 @@
       const navBadge = document.getElementById('nav-stock-badge');
       if (lowItems.length > 0) {
         lowBox.classList.remove('hidden');
-      // Low stock cards
+        navBadge.classList.remove('hidden');
         document.getElementById('low-stock-list').innerHTML = lowItems.map(p => `
           <div onclick="openProductSheet('${p.id}')" class="shrink-0 bg-white border border-red-200 rounded-xl p-2 flex items-center gap-2 cursor-pointer">
             ${renderThumb(p.sku, 'w-9 h-9 rounded-lg')}
