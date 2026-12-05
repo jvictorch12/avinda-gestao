@@ -920,276 +920,276 @@
 
   <!-- ==================== JAVASCRIPT LOGIC ==================== -->
   <script>
-    const STORAGE_KEY = 'avina_gestao_v4';
+    const STORAGE_KEY = 'avina_db_2026_v3';
 
     // Gerador de fotos vetoriais/SVG de estúdio em alta nitidez
     function createStudioJewelryPhoto(type, sku, plating = 'Ouro 18k') {
-      const isSilver = plating === 'Prata 925' || plating === 'Ródio Branco';
-      const metalStops = isSilver
-        ? `<stop offset="0%" stop-color="#ffffff"/><stop offset="50%" stop-color="#cbd5e1"/><stop offset="100%" stop-color="#64748b"/>`
-        : `<stop offset="0%" stop-color="#e5d1a8"/><stop offset="50%" stop-color="#b79f7b"/><stop offset="100%" stop-color="#7c6244"/>`;
-
-      let art = '';
-      if (type === 'hoops') {
-        art = `
-          <ellipse cx="122" cy="148" rx="34" ry="8" fill="#523f31" opacity="0.10"/>
-          <ellipse cx="182" cy="154" rx="34" ry="8" fill="#523f31" opacity="0.10"/>
-          <path d="M98 92 C86 112, 92 142, 118 144 C142 146, 152 120, 140 96 C132 82, 108 80, 98 92 Z" fill="none" stroke="url(#metalGrad)" stroke-width="11" stroke-linecap="round"/>
-          <path d="M158 98 C146 118, 152 148, 178 150 C202 152, 212 126, 200 102 C192 88, 168 86, 158 98 Z" fill="none" stroke="url(#metalGrad)" stroke-width="11" stroke-linecap="round"/>
-        `;
-      } else if (type === 'drop') {
-        art = `
-          <circle cx="116" cy="82" r="7" fill="url(#metalGrad)"/>
-          <path d="M116 92 C104 114, 102 134, 116 142 C130 134, 128 114, 116 92 Z" fill="url(#metalGrad)"/>
-          <circle cx="116" cy="122" r="5" fill="#ffffff" opacity="0.95"/>
-          <circle cx="184" cy="88" r="7" fill="url(#metalGrad)"/>
-          <path d="M184 98 C172 120, 170 140, 184 148 C198 140, 196 120, 184 98 Z" fill="url(#metalGrad)"/>
-          <circle cx="184" cy="128" r="5" fill="#ffffff" opacity="0.95"/>
-        `;
-      } else if (type === 'necklace') {
-        art = `
-          <path d="M84 56 Q150 176 216 56" fill="none" stroke="url(#metalGrad)" stroke-width="4.5" stroke-linecap="round"/>
-          <circle cx="150" cy="122" r="14" fill="url(#metalGrad)"/>
-          <circle cx="150" cy="122" r="8" fill="#ffffff" opacity="0.95"/>
-          <circle cx="147" cy="119" r="2.5" fill="#856f56" opacity="0.45"/>
-        `;
-      } else if (type === 'choker') {
-        art = `
-          <ellipse cx="150" cy="112" rx="68" ry="34" fill="none" stroke="url(#metalGrad)" stroke-width="8"/>
-          <ellipse cx="150" cy="118" rx="64" ry="32" fill="none" stroke="#856f56" stroke-width="2" stroke-dasharray="6 4"/>
-          <circle cx="150" cy="146" r="6" fill="url(#metalGrad)"/>
-        `;
-      } else if (type === 'ring') {
-        art = `
-          <ellipse cx="150" cy="162" rx="46" ry="9" fill="#523f31" opacity="0.12"/>
-          <circle cx="150" cy="122" r="36" fill="none" stroke="url(#metalGrad)" stroke-width="9"/>
-          <polygon points="150,72 162,84 150,94 138,84" fill="#ffffff" stroke="url(#metalGrad)" stroke-width="3"/>
-        `;
-      } else if (type === 'bracelet') {
-        art = `
-          <ellipse cx="150" cy="120" rx="62" ry="42" fill="none" stroke="url(#metalGrad)" stroke-width="6" stroke-dasharray="12 5"/>
-          <path d="M150 156 C142 148, 134 154, 150 168 C166 154, 158 148, 150 156 Z" fill="url(#metalGrad)"/>
-        `;
-      } else {
-        art = `
-          <path d="M92 58 Q150 160 208 58" fill="none" stroke="url(#metalGrad)" stroke-width="4"/>
-          <circle cx="150" cy="112" r="13" fill="url(#metalGrad)"/>
-          <circle cx="150" cy="112" r="7" fill="#ffffff"/>
-          <circle cx="106" cy="146" r="9" fill="url(#metalGrad)"/>
-          <circle cx="106" cy="146" r="4.5" fill="#ffffff"/>
-          <circle cx="194" cy="146" r="9" fill="url(#metalGrad)"/>
-          <circle cx="194" cy="146" r="4.5" fill="#ffffff"/>
-        `;
-      }
-
-      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
-        <defs>
-          <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            <stop offset="0%" stop-color="#f7f3ec"/>
-            <stop offset="100%" stop-color="#e4d8c7"/>
-          </linearGradient>
-          <linearGradient id="metalGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-            ${metalStops}
-          </linearGradient>
-        </defs>
-        <rect width="300" height="300" fill="url(#bgGrad)"/>
-        <rect x="16" y="16" width="268" height="268" rx="22" fill="none" stroke="#b79f7b" stroke-width="1.5" opacity="0.45"/>
-        ${art}
-        <text x="150" y="256" font-family="Georgia, serif" font-size="16" font-style="italic" fill="#523f31" text-anchor="middle" opacity="0.75">avina • ${sku}</text>
-      </svg>`;
-
+// ... existing code ... -->
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
 
     function getDefaultState() {
-      const today = new Date();
-      const yyyy = today.getFullYear();
-      const mm = String(today.getMonth() + 1).padStart(2, '0');
-      const prevM = today.getMonth() === 0 ? 12 : today.getMonth();
-      const prevY = today.getMonth() === 0 ? yyyy - 1 : yyyy;
-      const pm = String(prevM).padStart(2, '0');
+      const products = [
+        {
+          id: 'p1',
+          sku: 'BR-01',
+          name: 'Argola Orgânica Lisa',
+          category: 'Brinco',
+          plating: 'Ouro 18k',
+          qty: 9,
+          cost: 24.00,
+          price: 79.90,
+          supplier: 'Brutos Limeira Ouro',
+          photo: createStudioJewelryPhoto('hoops', 'BR-01', 'Ouro 18k')
+        },
+        {
+          id: 'p2',
+          sku: 'BR-02',
+          name: 'Brinco Gota Cravejada Zircônia',
+          category: 'Brinco',
+          plating: 'Ródio Branco',
+          qty: 2,
+          cost: 28.50,
+          price: 89.90,
+          supplier: 'Brutos Limeira Ouro',
+          photo: createStudioJewelryPhoto('drop', 'BR-02', 'Ródio Branco')
+        },
+        {
+          id: 'p3',
+          sku: 'CR-01',
+          name: 'Colar Ponto de Luz Veneziana',
+          category: 'Colar',
+          plating: 'Ouro 18k',
+          qty: 6,
+          cost: 34.00,
+          price: 109.90,
+          supplier: 'Galeria Guaporé Joias',
+          photo: createStudioJewelryPhoto('necklace', 'CR-01', 'Ouro 18k')
+        },
+        {
+          id: 'p4',
+          sku: 'CK-01',
+          name: 'Choker Aro Rígido Minimalista',
+          category: 'Choker',
+          plating: 'Prata 925',
+          qty: 5,
+          cost: 32.00,
+          price: 99.90,
+          supplier: 'Galeria Guaporé Joias',
+          photo: createStudioJewelryPhoto('choker', 'CK-01', 'Prata 925')
+        },
+        {
+          id: 'p5',
+          sku: 'AN-01',
+          name: 'Anel Solitário Cristal Regulável',
+          category: 'Anel',
+          plating: 'Ródio Branco',
+          qty: 2,
+          cost: 19.50,
+          price: 64.90,
+          supplier: 'Ateliê São José',
+          photo: createStudioJewelryPhoto('ring', 'AN-01', 'Ródio Branco')
+        },
+        {
+          id: 'p6',
+          sku: 'PL-01',
+          name: 'Pulseira Elo Português Coração',
+          category: 'Pulseira',
+          plating: 'Prata 925',
+          qty: 7,
+          cost: 26.00,
+          price: 84.90,
+          supplier: 'Brutos Limeira Ouro',
+          photo: createStudioJewelryPhoto('bracelet', 'PL-01', 'Prata 925')
+        },
+        {
+          id: 'p7',
+          sku: 'CJ-01',
+          name: 'Conjunto Classic Colar + Brinco',
+          category: 'Conjunto',
+          plating: 'Ouro 18k',
+          qty: 4,
+          cost: 49.00,
+          price: 149.90,
+          supplier: 'Galeria Guaporé Joias',
+          photo: createStudioJewelryPhoto('set', 'CJ-01', 'Ouro 18k')
+        },
+        {
+          id: 'p8',
+          sku: 'BR-03',
+          name: 'Ear Cuff Três Fileiras Zircônia',
+          category: 'Brinco',
+          plating: 'Ouro 18k',
+          qty: 6,
+          cost: 22.00,
+          price: 74.90,
+          supplier: 'Ateliê São José',
+          photo: createStudioJewelryPhoto('hoops', 'BR-03', 'Ouro 18k')
+        },
+        {
+          id: 'p9',
+          sku: 'AN-02',
+          name: 'Anel Aparador Cravejado Fino',
+          category: 'Anel',
+          plating: 'Prata 925',
+          qty: 5,
+          cost: 18.00,
+          price: 59.90,
+          supplier: 'Brutos Limeira Ouro',
+          photo: createStudioJewelryPhoto('ring', 'AN-02', 'Prata 925')
+        }
+      ];
 
-      const d0 = `${prevY}-${pm}-22`;
-      const d1 = `${yyyy}-${mm}-02`;
-      const d2 = `${yyyy}-${mm}-04`;
-      const d3 = `${yyyy}-${mm}-07`;
-      const d4 = `${yyyy}-${mm}-10`;
-      const d5 = `${yyyy}-${mm}-12`;
+      const clients = [
+        { name: 'Camila Andrade', phone: '(31) 99842-1104', address: 'Rua das Acácias, 145 - Centro, Itabira/MG' },
+        { name: 'Beatriz Oliveira', phone: '(31) 98715-6630', address: 'Av. João Pinheiro, 890, Apto 202 - Pará, Itabira/MG' },
+        { name: 'Juliana Costa', phone: '(31) 99610-3389', address: 'Rua Tiradentes, 52 - Campestre, Itabira/MG' },
+        { name: 'Fernanda Martins', phone: '(31) 99124-7750', address: 'Rua Esmeraldas, 310 - Amazonas, Itabira/MG' },
+        { name: 'Mariana Souza', phone: '(31) 99432-8812', address: 'Av. Carlos Drummond de Andrade, 412 - Centro, Itabira/MG' },
+        { name: 'Larissa Almeida', phone: '(31) 98890-4521', address: 'Rua Topázio, 78 - Areão, Itabira/MG' },
+        { name: 'Amanda Ribeiro', phone: '(31) 99765-3098', address: 'Rua Água Santa, 230 - Água Fresca, Itabira/MG' },
+        { name: 'Gabriela Ferreira', phone: '(31) 99218-6409', address: 'Av. Mauro Ribeiro, 1120 - Esplanada da Estação, Itabira/MG' },
+        { name: 'Isabela Santos', phone: '(31) 98654-1927', address: 'Rua Safira, 95 - Major Lage de Cima, Itabira/MG' },
+        { name: 'Letícia Carvalho', phone: '(31) 99543-8210', address: 'Rua Mestre Emílio, 340 - Pará, Itabira/MG' },
+        { name: 'Rafaela Gomes', phone: '(31) 99321-5574', address: 'Rua Diamante, 61 - Gabiroba, Itabira/MG' },
+        { name: 'Natália Rocha', phone: '(31) 98976-4013', address: 'Av. Cristina Gazire, 518 - Juca Rosa, Itabira/MG' },
+        { name: 'Carolina Mendes', phone: '(31) 99801-7365', address: 'Rua das Flores, 184 - Vila Piedade, Itabira/MG' },
+        { name: 'Patrícia Dias', phone: '(31) 99109-2846', address: 'Rua José de Alencar, 275 - Machado, Itabira/MG' },
+        { name: 'Sofia Barbosa', phone: '(31) 98532-9140', address: 'Rua Turmalina, 112 - Bela Vista, Itabira/MG' }
+      ];
+
+      const paymentMethods = ['Pix', 'Cartão de Crédito', 'Pix', 'Cartão de Débito', 'Dinheiro', 'Pix', 'Cartão de Crédito'];
+      const saleDays = ['02', '05', '08', '11', '14', '17', '20', '23', '26', '28'];
+
+      const sales = [];
+      let orderCounter = 1001;
+
+      // Gera exatamente 10 vendas por mês de Janeiro (01) a Novembro (11) de 2026 = 110 vendas
+      for (let month = 1; month <= 11; month++) {
+        const mm = String(month).padStart(2, '0');
+        for (let idx = 0; idx < 10; idx++) {
+          const seed = (month * 13) + (idx * 7);
+          const clientObj = clients[(month * 3 + idx * 2) % clients.length];
+          const payment = paymentMethods[(month + idx) % paymentMethods.length];
+          const dateStr = `2026-${mm}-${saleDays[idx]}`;
+
+          const pPrimary = products[(seed) % products.length];
+          const qtyPrimary = (idx === 3 || idx === 8) ? 2 : 1;
+
+          const items = [
+            {
+              productId: pPrimary.id,
+              sku: pPrimary.sku,
+              name: pPrimary.name,
+              category: pPrimary.category,
+              plating: pPrimary.plating,
+              qty: qtyPrimary,
+              price: pPrimary.price,
+              cost: pPrimary.cost
+            }
+          ];
+
+          // Adiciona uma segunda peça em 60% das vendas para compor tickets variados
+          if (idx % 5 !== 0) {
+            const pSecondary = products[(seed + 3) % products.length];
+            if (pSecondary.id !== pPrimary.id) {
+              items.push({
+                productId: pSecondary.id,
+                sku: pSecondary.sku,
+                name: pSecondary.name,
+                category: pSecondary.category,
+                plating: pSecondary.plating,
+                qty: 1,
+                price: pSecondary.price,
+                cost: pSecondary.cost
+              });
+            }
+          }
+
+          const subtotal = Number(items.reduce((acc, it) => acc + (it.qty * it.price), 0).toFixed(2));
+          const costTotal = Number(items.reduce((acc, it) => acc + (it.qty * it.cost), 0).toFixed(2));
+          const discount = (idx === 4 || idx === 9) ? 10.00 : 0;
+          const total = Number(Math.max(0, subtotal - discount).toFixed(2));
+
+          sales.push({
+            id: `s_2026_${mm}_${idx + 1}`,
+            orderCode: `AV-${orderCounter++}`,
+            client: clientObj.name,
+            phone: clientObj.phone,
+            address: clientObj.address,
+            date: dateStr,
+            payment,
+            items,
+            subtotal,
+            discount,
+            total,
+            costTotal
+          });
+        }
+      }
+
+      // Ordena da venda mais recente (Novembro/2026) para a mais antiga (Janeiro/2026)
+      sales.reverse();
+
+      const monthlyExpenseTemplates = [
+        { month: '01', cat: 'Brinco', plating: 'Ouro 18k', qty: 16, sup: 'Brutos Limeira Ouro', addr: 'Av. Costa e Silva, 420 - Limeira/SP', amt: 360.00, note: 'Reposição inicial de argolas e brincos ouro 18k', opCat: 'Embalagens', opSup: 'Gráfica Boutique', opAmt: 68.00, opNote: 'Caixinhas personalizadas avina + tags' },
+        { month: '02', cat: 'Colar', plating: 'Prata 925', qty: 12, sup: 'Galeria Guaporé Joias', addr: 'Rua Guaporé, 118 - Belo Horizonte/MG', amt: 340.00, note: 'Colares veneziana e chokers Prata 925', opCat: 'Taxas / Frete', opSup: 'Correios / Logística', opAmt: 42.00, opNote: 'Frete sedex reposição BH' },
+        { month: '03', cat: 'Conjunto', plating: 'Ouro 18k', qty: 10, sup: 'Brutos Limeira Ouro', addr: 'Av. Costa e Silva, 420 - Limeira/SP', amt: 420.00, note: 'Lote especial Dia da Mulher - Conjuntos Classic', opCat: 'Embalagens', opSup: 'Gráfica Boutique', opAmt: 55.00, opNote: 'Saquinhos de veludo bege avina' },
+        { month: '04', cat: 'Anel', plating: 'Ródio Branco', qty: 15, sup: 'Ateliê São José', addr: 'Rua São José, 85 - São José do Rio Preto/SP', amt: 285.00, note: 'Anéis solitários e aparadores Ródio Branco', opCat: 'Taxas / Frete', opSup: 'Sacolas Kraft & Fitas', opAmt: 38.00, opNote: 'Fitas de cetim personalizadas' },
+        { month: '05', cat: 'Conjunto', plating: 'Ouro 18k', qty: 14, sup: 'Galeria Guaporé Joias', addr: 'Rua Guaporé, 118 - Belo Horizonte/MG', amt: 510.00, note: 'Coleção Dia das Mães - Colares e Conjuntos', opCat: 'Embalagens', opSup: 'Gráfica Boutique', opAmt: 79.00, opNote: 'Kits presenteáveis Dia das Mães' },
+        { month: '06', cat: 'Pulseira', plating: 'Prata 925', qty: 14, sup: 'Brutos Limeira Ouro', addr: 'Av. Costa e Silva, 420 - Limeira/SP', amt: 350.00, note: 'Pulseiras elo português e chokers Namorados', opCat: 'Taxas / Frete', opSup: 'Impulsionamento Instagram', opAmt: 60.00, opNote: 'Campanha Dia dos Namorados' },
+        { month: '07', cat: 'Brinco', plating: 'Ródio Branco', qty: 14, sup: 'Ateliê São José', addr: 'Rua São José, 85 - São José do Rio Preto/SP', amt: 330.00, note: 'Brincos gota cravejada e ear cuffs', opCat: 'Embalagens', opSup: 'Embalagens & Cia', opAmt: 44.00, opNote: 'Certificados de garantia 1 ano' },
+        { month: '08', cat: 'Choker', plating: 'Ouro 18k', qty: 12, sup: 'Galeria Guaporé Joias', addr: 'Rua Guaporé, 118 - Belo Horizonte/MG', amt: 375.00, note: 'Chokers aro rígido e pontos de luz', opCat: 'Taxas / Frete', opSup: 'Correios / Logística', opAmt: 46.00, opNote: 'Frete envio mercadorias' },
+        { month: '09', cat: 'Misto', plating: 'Ouro 18k', qty: 16, sup: 'Brutos Limeira Ouro', addr: 'Av. Costa e Silva, 420 - Limeira/SP', amt: 430.00, note: 'Lote Primavera - Brincos, anéis e colares', opCat: 'Embalagens', opSup: 'Gráfica Boutique', opAmt: 62.00, opNote: 'Reposição de caixas e flanelas mágicas' },
+        { month: '10', cat: 'Colar', plating: 'Prata 925', qty: 14, sup: 'Galeria Guaporé Joias', addr: 'Rua Guaporé, 118 - Belo Horizonte/MG', amt: 390.00, note: 'Lote Prata 925 e Ródio Branco', opCat: 'Taxas / Frete', opSup: 'Impulsionamento Instagram', opAmt: 55.00, opNote: 'Divulgação coleção outono/primavera' },
+        { month: '11', cat: 'Misto', plating: 'Ouro 18k', qty: 18, sup: 'Brutos Limeira Ouro', addr: 'Av. Costa e Silva, 420 - Limeira/SP', amt: 495.00, note: 'Lote Black Friday e pré-festas de fim de ano', opCat: 'Embalagens', opSup: 'Gráfica Boutique', opAmt: 74.00, opNote: 'Caixas douradas edição fim de ano avina' }
+      ];
+
+      const expenses = [];
+      monthlyExpenseTemplates.slice().reverse().forEach(tpl => {
+        expenses.push({
+          id: `e_pecas_${tpl.month}`,
+          type: 'PECAS',
+          category: tpl.cat,
+          plating: tpl.plating,
+          pieceQty: tpl.qty,
+          date: `2026-${tpl.month}-03`,
+          supplier: tpl.sup,
+          address: tpl.addr,
+          amount: tpl.amt,
+          note: tpl.note
+        });
+        expenses.push({
+          id: `e_op_${tpl.month}`,
+          type: 'OPERACIONAL',
+          category: tpl.opCat,
+          plating: '',
+          pieceQty: 0,
+          date: `2026-${tpl.month}-09`,
+          supplier: tpl.opSup,
+          address: 'Centro - Itabira/MG',
+          amount: tpl.opAmt,
+          note: tpl.opNote
+        });
+      });
 
       return {
         goal: 2500,
-        products: [
-          {
-            id: 'p1',
-            sku: 'BR-01',
-            name: 'Argola Orgânica Lisa',
-            category: 'Brinco',
-            plating: 'Ouro 18k',
-            qty: 8,
-            cost: 24.00,
-            price: 79.90,
-            supplier: 'Brutos Limeira Ouro',
-            photo: createStudioJewelryPhoto('hoops', 'BR-01', 'Ouro 18k')
-          },
-          {
-            id: 'p2',
-            sku: 'BR-02',
-            name: 'Brinco Gota Cravejada Zircônia',
-            category: 'Brinco',
-            plating: 'Ródio Branco',
-            qty: 2,
-            cost: 28.50,
-            price: 89.90,
-            supplier: 'Brutos Limeira Ouro',
-            photo: createStudioJewelryPhoto('drop', 'BR-02', 'Ródio Branco')
-          },
-          {
-            id: 'p3',
-            sku: 'CR-01',
-            name: 'Colar Ponto de Luz Veneziana',
-            category: 'Colar',
-            plating: 'Ouro 18k',
-            qty: 5,
-            cost: 34.00,
-            price: 109.90,
-            supplier: 'Galeria Guaporé Joias',
-            photo: createStudioJewelryPhoto('necklace', 'CR-01', 'Ouro 18k')
-          },
-          {
-            id: 'p4',
-            sku: 'CK-01',
-            name: 'Choker Aro Rígido Minimalista',
-            category: 'Choker',
-            plating: 'Prata 925',
-            qty: 4,
-            cost: 32.00,
-            price: 99.90,
-            supplier: 'Galeria Guaporé Joias',
-            photo: createStudioJewelryPhoto('choker', 'CK-01', 'Prata 925')
-          },
-          {
-            id: 'p5',
-            sku: 'AN-01',
-            name: 'Anel Solitário Cristal Regulável',
-            category: 'Anel',
-            plating: 'Ródio Branco',
-            qty: 1,
-            cost: 19.50,
-            price: 64.90,
-            supplier: 'Ateliê São José',
-            photo: createStudioJewelryPhoto('ring', 'AN-01', 'Ródio Branco')
-          },
-          {
-            id: 'p6',
-            sku: 'PL-01',
-            name: 'Pulseira Elo Português Coração',
-            category: 'Pulseira',
-            plating: 'Prata 925',
-            qty: 6,
-            cost: 26.00,
-            price: 84.90,
-            supplier: 'Brutos Limeira Ouro',
-            photo: createStudioJewelryPhoto('bracelet', 'PL-01', 'Prata 925')
-          },
-          {
-            id: 'p7',
-            sku: 'CJ-01',
-            name: 'Conjunto Classic Colar + Brinco',
-            category: 'Conjunto',
-            plating: 'Ouro 18k',
-            qty: 3,
-            cost: 49.00,
-            price: 149.90,
-            supplier: 'Galeria Guaporé Joias',
-            photo: createStudioJewelryPhoto('set', 'CJ-01', 'Ouro 18k')
-          }
-        ],
-        sales: [
-          {
-            id: 's1',
-            orderCode: 'AV-1001',
-            client: 'Camila Andrade',
-            phone: '(31) 99842-1104',
-            address: 'Rua das Acácias, 145 - Centro, Itabira/MG',
-            date: d2,
-            payment: 'Pix',
-            items: [
-              { productId: 'p1', sku: 'BR-01', name: 'Argola Orgânica Lisa', category: 'Brinco', plating: 'Ouro 18k', qty: 1, price: 79.90, cost: 24.00 },
-              { productId: 'p3', sku: 'CR-01', name: 'Colar Ponto de Luz Veneziana', category: 'Colar', plating: 'Ouro 18k', qty: 1, price: 109.90, cost: 34.00 }
-            ],
-            subtotal: 189.80,
-            discount: 0,
-            total: 189.80,
-            costTotal: 58.00
-          },
-          {
-            id: 's2',
-            orderCode: 'AV-1002',
-            client: 'Beatriz Oliveira',
-            phone: '(31) 98715-6630',
-            address: 'Av. João Pinheiro, 890, Apto 202 - Pará, Itabira/MG',
-            date: d3,
-            payment: 'Cartão de Crédito',
-            items: [
-              { productId: 'p7', sku: 'CJ-01', name: 'Conjunto Classic Colar + Brinco', category: 'Conjunto', plating: 'Ouro 18k', qty: 1, price: 149.90, cost: 49.00 },
-              { productId: 'p5', sku: 'AN-01', name: 'Anel Solitário Cristal Regulável', category: 'Anel', plating: 'Ródio Branco', qty: 1, price: 64.90, cost: 19.50 }
-            ],
-            subtotal: 214.80,
-            discount: 10.00,
-            total: 204.80,
-            costTotal: 68.50
-          },
-          {
-            id: 's3',
-            orderCode: 'AV-1003',
-            client: 'Juliana Costa',
-            phone: '(31) 99610-3389',
-            address: 'Rua Tiradentes, 52 - Campestre, Itabira/MG',
-            date: d4,
-            payment: 'Pix',
-            items: [
-              { productId: 'p2', sku: 'BR-02', name: 'Brinco Gota Cravejada Zircônia', category: 'Brinco', plating: 'Ródio Branco', qty: 1, price: 89.90, cost: 28.50 },
-              { productId: 'p4', sku: 'CK-01', name: 'Choker Aro Rígido Minimalista', category: 'Choker', plating: 'Prata 925', qty: 1, price: 99.90, cost: 32.00 }
-            ],
-            subtotal: 189.80,
-            discount: 0,
-            total: 189.80,
-            costTotal: 60.50
-          },
-          {
-            id: 's4',
-            orderCode: 'AV-1004',
-            client: 'Fernanda Martins',
-            phone: '(31) 99124-7750',
-            address: 'Rua Esmeraldas, 310 - Amazonas, Itabira/MG',
-            date: d5,
-            payment: 'Cartão de Débito',
-            items: [
-              { productId: 'p6', sku: 'PL-01', name: 'Pulseira Elo Português Coração', category: 'Pulseira', plating: 'Prata 925', qty: 2, price: 84.90, cost: 26.00 }
-            ],
-            subtotal: 169.80,
-            discount: 0,
-            total: 169.80,
-            costTotal: 52.00
-          }
-        ],
-        expenses: [
-          {
-            id: 'e1',
-            type: 'PECAS',
-            category: 'Brinco',
-            plating: 'Ouro 18k',
-            pieceQty: 12,
-            date: d1,
-            supplier: 'Brutos Limeira Ouro',
-            address: 'Av. Costa e Silva, 420 - Limeira/SP',
-            amount: 240.00,
-            note: 'Lote de argolas orgânicas e brincos banho ouro 18k'
-          },
-          {
-            id: 'e2',
-            type: 'PECAS',
-            category: 'Colar',
+        products,
+        sales,
+        expenses
+      };
+    }
+
+    let state = loadState();
+    let activeTab = 'inicio';
+    let stockCategoryFilter = 'ALL';
+    let stockPlatingFilter = 'ALL';
+    let expenseTypeFilter = 'ALL';
+    let currentSaleCart = [];
+    let currentProductPhoto = '';
+    let chartInstances = {};
+    let hasInitializedDefaultPeriod = false;
             plating: 'Prata 925',
             pieceQty: 8,
             date: d0,
@@ -1340,12 +1340,21 @@
       const sorted = Array.from(months).sort().reverse();
       const names = ['Jan', 'Fev', 'Mar', 'Abr', 'Mai', 'Jun', 'Jul', 'Ago', 'Set', 'Out', 'Nov', 'Dez'];
 
-      sel.innerHTML = `<option value="ALL">Todo Período</option>` + sorted.map(ym => {
+      sel.innerHTML = `<option value="ALL">Todo Período (2026)</option>` + sorted.map(ym => {
         const [y, m] = ym.split('-');
         return `<option value="${ym}">${names[Number(m) - 1]}/${y}</option>`;
       }).join('');
 
-      if (sorted.includes(current)) sel.value = current;
+      if (!hasInitializedDefaultPeriod) {
+        hasInitializedDefaultPeriod = true;
+        if (sorted.includes('2026-11')) {
+          sel.value = '2026-11';
+        } else if (sorted.length > 0) {
+          sel.value = sorted[0];
+        }
+      } else if (current === 'ALL' || sorted.includes(current)) {
+        sel.value = current;
+      }
     }
 
     function filterByPeriod(arr) {
