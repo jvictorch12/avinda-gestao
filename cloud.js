@@ -13,7 +13,7 @@ const COLS = { produtos: 'products', vendas: 'sales', gastos: 'expenses' };
 let uid = null;
 let pending = 0;
 let failed = false;
-let last = { produtos: new Map(), vendas: new Map(), gastos: new Map(), goal: null };
+let last = { produtos: new Map(), vendas: new Map(), gastos: new Map(), goal: null, orderCounter: 0 };
 
 // Estado da planilha espelho
 const DIRTY_KEY = 'avina_sheet_dirty';
@@ -92,7 +92,7 @@ document.getElementById('av-login').addEventListener('submit', async (e) => {
 /* ---------- Carga da nuvem ---------- */
 async function loadAll() {
   const s = { goal: 2000, products: [], sales: [], expenses: [] };
-  last = { produtos: new Map(), vendas: new Map(), gastos: new Map(), goal: null };
+  last = { produtos: new Map(), vendas: new Map(), gastos: new Map(), goal: null, orderCounter: 0 };
   let hasCfg = false;
 
   for (const [col, key] of Object.entries(COLS)) {
@@ -105,7 +105,11 @@ async function loadAll() {
     });
   }
   const cfg = await getDoc(doc(db, 'users', uid, 'config', 'geral'));
-  if (cfg.exists()) { s.goal = cfg.data().goal || 2000; last.goal = s.goal; hasCfg = true; }
+  if (cfg.exists()) {
+    s.goal = cfg.data().goal || 2000; last.goal = s.goal;
+    s.orderCounter = cfg.data().orderCounter || 0; last.orderCounter = s.orderCounter;
+    hasCfg = true;
+  }
 
   s.sales.sort((a, b) => (b.date || '').localeCompare(a.date || '') || (b.orderCode || '').localeCompare(a.orderCode || ''));
   s.expenses.sort((a, b) => (b.date || '').localeCompare(a.date || ''));
@@ -135,9 +139,10 @@ function save(state) {
       }
     }
   }
-  if (last.goal !== state.goal) {
-    last.goal = state.goal;
-    ops.push(b => b.set(doc(db, 'users', uid, 'config', 'geral'), { goal: Number(state.goal) || 2000 }, { merge: true }));
+  const oc = Number(state.orderCounter) || 0;
+  if (last.goal !== state.goal || last.orderCounter !== oc) {
+    last.goal = state.goal; last.orderCounter = oc;
+    ops.push(b => b.set(doc(db, 'users', uid, 'config', 'geral'), { goal: Number(state.goal) || 2000, orderCounter: oc }, { merge: true }));
   }
 
   if (ops.length) markDirty();                          // só mexe na planilha quando algo mudou
